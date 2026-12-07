@@ -11,7 +11,7 @@ public abstract class LiqPayRequest
 
 	/// <summary>Further parameters of the request, by their LiqPay names. They are sent as they are.</summary>
 	[JsonExtensionData]
-	public IDictionary<string, JToken> AdditionalParameters { get; } = new Dictionary<string, JToken>();
+	public IDictionary<string, dynamic> AdditionalParameters { get; } = new Dictionary<string, dynamic>();
 }
 
 /// <summary>A request about one order of the store.</summary>
@@ -54,7 +54,7 @@ public abstract class LiqPayChargeRequest : LiqPaySenderRequest
 	public string? Customer { get; set; }
 
 	/// <summary>Long record of the detail addenda.</summary>
-	public JToken? Dae { get; set; }
+	public dynamic? Dae { get; set; }
 
 	public string? ProductCategory { get; set; }
 	public string? ProductDescription { get; set; }

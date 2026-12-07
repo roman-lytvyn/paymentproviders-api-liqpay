@@ -15,7 +15,7 @@ public class LiqPayResult
 
 	/// <summary>The fields of the answer that have no property here.</summary>
 	[JsonExtensionData]
-	public IDictionary<string, JToken> AdditionalParameters { get; } = new Dictionary<string, JToken>();
+	public IDictionary<string, dynamic> AdditionalParameters { get; } = new Dictionary<string, dynamic>();
 }
 
 /// <summary>A payment, as returned by an operation, the status request and a callback.</summary>
@@ -160,7 +160,7 @@ public class LiqPayNetworkToken
 /// <summary>The payment archive or the compensations of a day.</summary>
 public class LiqPayList : LiqPayResult
 {
-	public List<JObject>? Data { get; set; }
+	public List<Dictionary<string, dynamic>>? Data { get; set; }
 }
 
 /// <summary>A register file that is prepared.</summary>
@@ -233,5 +233,5 @@ public class LiqPayMccDocument
 	public string? DocType { get; set; }
 	public string? Name { get; set; }
 	public string? Description { get; set; }
-	public JToken? AltDocs { get; set; }
+	public dynamic? AltDocs { get; set; }
 }

@@ -119,15 +119,15 @@ public class LiqPayShopRequest : LiqPayRequest
 	public string? LawName { get; set; }
 	public string? LawIban { get; set; }
 	/// <summary>Contacts of the company: <c>phone</c>, <c>email</c>, <c>addressLineOne</c>, <c>city</c>.</summary>
-	public JToken? LawContacts { get; set; }
+	public dynamic? LawContacts { get; set; }
 	/// <summary>Legal address of the company.</summary>
-	public JToken? LawAddress { get; set; }
+	public dynamic? LawAddress { get; set; }
 	/// <summary>The head of the company: <c>name</c>, <c>inn</c>, <c>birth_date</c>, <c>citizenship</c>, <c>residency</c>.</summary>
-	public JToken? LawCtoInfo { get; set; }
+	public dynamic? LawCtoInfo { get; set; }
 	/// <summary>The beneficial owners.</summary>
-	public JToken? LawOwnersInfo { get; set; }
+	public dynamic? LawOwnersInfo { get; set; }
 	/// <summary>The owners of a share, with <c>share_in_capital</c>.</summary>
-	public JToken? LawCoOwnersInfo { get; set; }
+	public dynamic? LawCoOwnersInfo { get; set; }
 	public string? UrlSite { get; set; }
 	public string? UrlAppIphone { get; set; }
 	public string? UrlAppAndroid { get; set; }

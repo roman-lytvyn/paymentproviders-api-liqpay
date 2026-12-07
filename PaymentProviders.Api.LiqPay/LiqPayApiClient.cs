@@ -26,6 +26,7 @@ public sealed class LiqPayApiClient
 		var transportHandler = innerHandler ?? new HttpClientHandler();
 		var handler = logger != null ? new HttpLoggingHandler(logger, transportHandler) : transportHandler;
 		var httpClient = new HttpClient(handler);
+		httpClient.DefaultRequestHeaders.UserAgent.Add(new System.Net.Http.Headers.ProductInfoHeaderValue("PaymentProviders.Api.LiqPay", typeof(LiqPayApiClient).Assembly.GetName().Version?.ToString(3)));
 		if (settings.Timeout != null)
 			httpClient.Timeout = settings.Timeout.Value;
 

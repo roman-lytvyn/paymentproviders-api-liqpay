@@ -12,8 +12,8 @@ public class RequestsService
 
 	/// <summary>Signs and sends an action. The version and public key are added to the parameters.</summary>
 	/// <param name="action">The <c>action</c> parameter.</param>
-	/// <param name="parameters">An object or dictionary; property names are sent in snake case.</param>
+	/// <param name="parameters">The request fields, sent as given.</param>
 	/// <param name="cancellationToken">Cancels the call.</param>
-	public Task<LiqPayResponse<JObject>> SendAsync(string action, object? parameters = null, CancellationToken cancellationToken = default) =>
-		_transport.SendAsync<JObject>(action, parameters, cancellationToken);
+	public Task<LiqPayResponse<Dictionary<string, dynamic>>> SendAsync(string action, Dictionary<string, dynamic>? parameters = null, CancellationToken cancellationToken = default) =>
+		_transport.SendAsync<Dictionary<string, dynamic>>(action, parameters, cancellationToken);
 }

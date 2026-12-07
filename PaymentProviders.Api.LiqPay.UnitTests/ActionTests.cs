@@ -159,7 +159,7 @@ public class ActionTests : ClientTestBase
 	{
 		var (client, handler) = Create("{\"result\":\"success\",\"data\":[]}");
 
-		var response = await client.Requests.SendAsync("register", new { date = "2021-11-23", Format = "xml" });
+		var response = await client.Requests.SendAsync("register", new Dictionary<string, dynamic> { ["date"] = "2021-11-23", ["format"] = "xml" });
 
 		Assert.That(response.IsSuccess, Is.True);
 		Assert.That((string?)Sent(handler)["format"], Is.EqualTo("xml"));

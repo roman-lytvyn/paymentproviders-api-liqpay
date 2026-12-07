@@ -26,7 +26,7 @@ public class InvoicesService
 	/// <param name="language"><c>uk</c> or <c>en</c>.</param>
 	/// <param name="hideLanguageInNames">With a language, leaves the language out of the field names.</param>
 	/// <param name="cancellationToken">Cancels the call.</param>
-	public Task<LiqPayResponse<JObject>> ListUnitsAsync(string? language = null, bool? hideLanguageInNames = null,
+	public Task<LiqPayResponse<Dictionary<string, dynamic>>> ListUnitsAsync(string? language = null, bool? hideLanguageInNames = null,
 		CancellationToken cancellationToken = default)
 	{
 		var request = new JObject();
@@ -34,7 +34,7 @@ public class InvoicesService
 			request["language"] = language;
 		if (hideLanguageInNames != null)
 			request["hide_name_lang"] = hideLanguageInNames.Value;
-		return _transport.SendAsync<JObject>(language == null ? "invoice_units_get_list" : "invoice_units_get_list_by_lang",
+		return _transport.SendAsync<Dictionary<string, dynamic>>(language == null ? "invoice_units_get_list" : "invoice_units_get_list_by_lang",
 			request, cancellationToken);
 	}
 }

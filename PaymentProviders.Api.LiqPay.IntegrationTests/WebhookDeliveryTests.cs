@@ -41,6 +41,42 @@ public class WebhookDeliveryTests : TestsBase
 		Assert.That(payment.Amount, Is.EqualTo(1.5m));
 	}
 
+	[Test]
+	public async Task RefusedCardPayment_SendsACallbackWithTheError()
+	{
+		var orderId = UniqueOrder("callback");
+		await Api.Payments.PayAsync(CardPayment(orderId, BadCard, _inbox.Url));
+
+		var payment = await WaitForAsync(orderId, LiqPayStatuses.Failure);
+
+		Assert.That(payment.ErrCode, Is.Not.Empty);
+	}
+
+	[Test]
+	public async Task Hold_SendsACallbackWhenItIsHeldAndWhenItIsCompleted()
+	{
+		var orderId = UniqueOrder("callback");
+		Ok(await Api.Payments.HoldAsync(CardPayment(orderId, serverUrl: _inbox.Url)));
+		await WaitForAsync(orderId, LiqPayStatuses.HoldWait);
+
+		Ok(await Api.Payments.CompleteHoldAsync(new LiqPayHoldCompletionRequest { OrderId = orderId, Amount = 1.5m }));
+
+		var payment = await WaitForAsync(orderId, LiqPayStatuses.Success);
+		Assert.That(payment.Amount, Is.EqualTo(1.5m));
+	}
+
+	[Test]
+	public async Task Callback_IsAFormWithDataAndSignature()
+	{
+		var orderId = UniqueOrder("callback");
+		Ok(await Api.Payments.PayAsync(CardPayment(orderId, serverUrl: _inbox.Url)));
+
+		var delivery = await _inbox.WaitForAsync(candidate => TryRead(candidate.Text)?.OrderId == orderId, Delivery, $"callback of {orderId}");
+
+		Assert.That(delivery.Header("content-type"), Does.StartWith("application/x-www-form-urlencoded"));
+		Assert.That(Form(delivery.Text).Keys, Is.SupersetOf(new[] { "data", "signature" }));
+	}
+
 	private async Task<LiqPayPayment> WaitForAsync(string orderId, string status)
 	{
 		var delivery = await _inbox.WaitForAsync(candidate =>

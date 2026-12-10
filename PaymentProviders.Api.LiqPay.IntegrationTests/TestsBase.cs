@@ -9,6 +9,15 @@ public abstract class TestsBase
 	/// <summary>The test card that LiqPay accepts in the sandbox.</summary>
 	protected const string GoodCard = "4242424242424242";
 
+	/// <summary>The test card whose payments wait for the customer's phone number, then for a one time password.</summary>
+	protected const string PhoneVerifyCard = "4000000000003089";
+
+	/// <summary>The test card whose payments wait for a 3-D Secure check.</summary>
+	protected const string ThreeDsCard = "4000000000003063";
+
+	/// <summary>A phone number the sandbox accepts.</summary>
+	protected const string Phone = "380991112233";
+
 	/// <summary>The test card that LiqPay refuses with the error <c>limit</c> in the sandbox.</summary>
 	protected const string BadCard = "4000000000000002";
 
@@ -37,6 +46,13 @@ public abstract class TestsBase
 		Assert.That(response.IsSuccess, Is.True, Describe(response));
 		Assert.That(response.Value, Is.Not.Null);
 		return response.Value!;
+	}
+
+	/// <summary>Fails the test unless LiqPay refused the call with the given error code.</summary>
+	protected static void RefusedWith<T>(LiqPayResponse<T> response, string code) where T : class
+	{
+		Assert.That(response.IsSuccess, Is.False, "LiqPay accepted a call that is expected to be refused.");
+		Assert.That(response.Error?.Code, Is.EqualTo(code), Describe(response));
 	}
 
 	/// <summary>The status and error of a response, for assertion messages.</summary>

@@ -140,6 +140,29 @@ public class ActionTests : ClientTestBase
 		await client.Payments.ConfirmWithCvvAsync("token-1", "111");
 		Assert.That((string?)Sent(handler)["card_cvv"], Is.EqualTo("111"));
 		Assert.That((string?)Sent(handler)["confirm_token"], Is.EqualTo("token-1"));
+
+		(client, handler) = Create();
+		await client.Payments.ConfirmWithPhoneAsync("token-1", "380991112233");
+		Assert.That((string?)Sent(handler)["phone"], Is.EqualTo("380991112233"));
+		Assert.That((string?)Sent(handler)["confirm_token"], Is.EqualTo("token-1"));
+		Assert.Throws<ArgumentException>(() => client.Payments.ConfirmWithPhoneAsync("token-1", " "));
+	}
+
+	[Test]
+	public async Task ATokenCarriesItsExpiryDate()
+	{
+		var (client, handler) = Create();
+
+		await client.Tokens.CreateUniqueAsync(new LiqPayTokenCreateRequest
+		{
+			IsDebit = true,
+			IsCredit = false,
+			ExpiredDate = new DateTimeOffset(2030, 1, 2, 3, 4, 5, TimeSpan.FromHours(2))
+		});
+
+		Assert.That((string?)Sent(handler)["expired_date"], Is.EqualTo("2030-01-02 01:04:05"));
+		Assert.That((bool?)Sent(handler)["is_debit"], Is.True);
+		Assert.That((bool?)Sent(handler)["is_credit"], Is.False);
 	}
 
 	[Test]

@@ -26,6 +26,7 @@
     </ItemGroup>
     <ItemGroup>
         <InternalsVisibleTo Include="PaymentProviders.Api.LiqPay.UnitTests" />
+        <InternalsVisibleTo Include="PaymentProviders.Api.LiqPay.IntegrationTests" />
         <None Include="..\README.md" Pack="true" PackagePath="\" />
         <None Include="liqpay.png" Pack="true" PackagePath="\" />
     </ItemGroup>

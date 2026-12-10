@@ -9,44 +9,29 @@ public static class SandboxLimits
 	{
 		var reasons = new Dictionary<string, string>();
 
-		Add(reasons, "The customer has to finish the payment on LiqPay's side (a scanned QR code, cash at a terminal or Privat24), which no API call can do.",
-			"paycash",
-			"payqr",
-			"payment_prepare");
+		Add(reasons, "LiqPay refuses it in sandbox mode with the error sandbox_action_not_allowed.",
+			"paycash");
 
-		Add(reasons, "Needs a payment that waits for a confirmation, which the sandbox test cards never produce.",
-			"confirm");
-
-		Add(reasons, "Needs a store enabled for payouts and card debits, which LiqPay turns on per company.",
-			"p2pcredit",
-			"p2pdebit");
-
-		Add(reasons, "Needs a store enabled for card tokens, which LiqPay turns on per company.",
+		Add(reasons, "LiqPay refuses to verify any sandbox test card when a token is created (err_payment_auth), so no token exists to pay with.",
 			"token_create",
 			"token_create_unique",
-			"token_update",
 			"paytoken");
 
-		Add(reasons, "Needs a store enabled for 3-D Secure checks through the API, which LiqPay turns on per company.",
-			"mpi");
+		Add(reasons, "The sandbox store has no payout settings (err_b2c_settings); LiqPay sets them up per company.",
+			"p2pcredit");
 
-		Add(reasons, "Needs a store with a compensation register, which exists only after real money has been settled.",
-			"reports_compensation",
-			"register",
-			"reports_compensation_file",
+		Add(reasons, "The sandbox store has no terminal for card debits (err_terminal_notfound); LiqPay sets it up per company.",
+			"p2pdebit");
+
+		Add(reasons, "LiqPay answers token_not_found for the token of a requested register file; the file is only produced for a store with compensations.",
 			"reports_compensation_file_status");
 
-		Add(reasons, "Needs a partner (agent) account, which is a contract with LiqPay and not a sandbox store.",
+		Add(reasons, "The sandbox store is no partner (agent) account; LiqPay answers err_access.",
 			"agent_info_merchant",
 			"agent_info_user",
 			"agent_shop_create",
 			"agent_shop_edit",
-			"agent_shop_register",
-			"agent_info_mcc_codes",
-			"agent_info_mcc_docs");
-
-		Add(reasons, "Needs a store enabled for static QR codes, which LiqPay turns on per company.",
-			"staticQrCreate");
+			"agent_shop_register");
 
 		return reasons;
 	}

@@ -55,6 +55,10 @@ public class PaymentsService
 	public Task<LiqPayResponse<LiqPayPayment>> ConfirmAsync(string confirmToken, CancellationToken cancellationToken = default) =>
 		Confirm(confirmToken, null, null, cancellationToken);
 
+	/// <summary>Confirms a payment in the status <c>phone_verify</c> with the phone number of the customer.</summary>
+	public Task<LiqPayResponse<LiqPayPayment>> ConfirmWithPhoneAsync(string confirmToken, string phone, CancellationToken cancellationToken = default) =>
+		Confirm(confirmToken, "phone", Required(phone, nameof(phone)), cancellationToken);
+
 	/// <summary>Confirms a payment in the status <c>otp_verify</c> with the one time password.</summary>
 	public Task<LiqPayResponse<LiqPayPayment>> ConfirmWithOtpAsync(string confirmToken, string otp, CancellationToken cancellationToken = default) =>
 		Confirm(confirmToken, "otp", Required(otp, nameof(otp)), cancellationToken);

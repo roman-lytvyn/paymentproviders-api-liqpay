@@ -2,6 +2,7 @@
 
 [![pipeline status](https://img.shields.io/gitlab/pipeline-status/payments%2Fapi%2Fliqpay?gitlab_url=https%3A%2F%2Fgit.lytvyn.org&branch=main)](https://git.lytvyn.org/payments/api/liqpay/-/pipelines)
 [![coverage](https://img.shields.io/gitlab/pipeline-coverage/payments%2Fapi%2Fliqpay?gitlab_url=https%3A%2F%2Fgit.lytvyn.org&branch=main)](https://git.lytvyn.org/payments/api/liqpay/-/pipelines)
+[![endpoints](https://img.shields.io/endpoint?url=https%3A%2F%2Fgit.lytvyn.org%2Fapi%2Fv4%2Fprojects%2Fpayments%252Fapi%252Fliqpay%2Fjobs%2Fartifacts%2Fmain%2Fraw%2FTestResults%2Fendpoints.json%3Fjob%3Dintegration-tests)](https://git.lytvyn.org/payments/api/liqpay/-/jobs/artifacts/main/raw/TestResults/endpoints.txt?job=integration-tests)
 [![NuGet version](https://img.shields.io/nuget/v/PaymentProviders.Api.LiqPay)](https://www.nuget.org/packages/PaymentProviders.Api.LiqPay)
 [![NuGet downloads](https://img.shields.io/nuget/dt/PaymentProviders.Api.LiqPay)](https://www.nuget.org/packages/PaymentProviders.Api.LiqPay)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](https://git.lytvyn.org/payments/api/liqpay/-/blob/main/LICENSE)
@@ -271,6 +272,21 @@ The unit tests need no LiqPay account:
 ```
 dotnet test PaymentProviders.Api.LiqPay.UnitTests
 ```
+
+The integration tests call LiqPay with the keys of a sandbox store (the public key starts with `sandbox_`). Provide them
+through the `LIQPAY_PUBLIC_KEY` and `LIQPAY_PRIVATE_KEY` environment variables (or a JSON file with `publicKey` and
+`privateKey` members, named by `LIQPAY_KEY_FILE`) and run:
+
+```
+dotnet test PaymentProviders.Api.LiqPay.IntegrationTests
+```
+
+Without keys these tests are skipped. The callback tests additionally need `WEBHOOK_INBOX_URL` and `WEBHOOK_INBOX_TOKEN`:
+each test pays with the inbox as `server_url`, waits for the real callback and checks its signature.
+
+A run also writes `endpoints.txt` next to the test assembly: every operation of the client, marked as successful, as
+refused by LiqPay with the reason listed in `SandboxLimits.cs`, or as pending. The pipeline fails on an operation with
+neither a successful call nor a reason.
 
 ## License
 

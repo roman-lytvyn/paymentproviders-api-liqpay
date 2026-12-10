@@ -1,4 +1,4 @@
-
+﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
@@ -6,6 +6,8 @@ MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PaymentProviders.Api.LiqPay", "PaymentProviders.Api.LiqPay\PaymentProviders.Api.LiqPay.csproj", "{44F4D64F-5877-53C5-8A98-B5CE65F4A43C}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PaymentProviders.Api.LiqPay.UnitTests", "PaymentProviders.Api.LiqPay.UnitTests\PaymentProviders.Api.LiqPay.UnitTests.csproj", "{7BD48952-5FC6-50BB-9B51-D387EDC0BFB4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PaymentProviders.Api.LiqPay.IntegrationTests", "PaymentProviders.Api.LiqPay.IntegrationTests\PaymentProviders.Api.LiqPay.IntegrationTests.csproj", "{3E100B4C-9109-4EE4-98BC-1D900717D48E}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -41,6 +43,18 @@ Global
 		{7BD48952-5FC6-50BB-9B51-D387EDC0BFB4}.Release|x64.Build.0 = Release|Any CPU
 		{7BD48952-5FC6-50BB-9B51-D387EDC0BFB4}.Release|x86.ActiveCfg = Release|Any CPU
 		{7BD48952-5FC6-50BB-9B51-D387EDC0BFB4}.Release|x86.Build.0 = Release|Any CPU
+		{3E100B4C-9109-4EE4-98BC-1D900717D48E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3E100B4C-9109-4EE4-98BC-1D900717D48E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3E100B4C-9109-4EE4-98BC-1D900717D48E}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{3E100B4C-9109-4EE4-98BC-1D900717D48E}.Debug|x64.Build.0 = Debug|Any CPU
+		{3E100B4C-9109-4EE4-98BC-1D900717D48E}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{3E100B4C-9109-4EE4-98BC-1D900717D48E}.Debug|x86.Build.0 = Debug|Any CPU
+		{3E100B4C-9109-4EE4-98BC-1D900717D48E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3E100B4C-9109-4EE4-98BC-1D900717D48E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3E100B4C-9109-4EE4-98BC-1D900717D48E}.Release|x64.ActiveCfg = Release|Any CPU
+		{3E100B4C-9109-4EE4-98BC-1D900717D48E}.Release|x64.Build.0 = Release|Any CPU
+		{3E100B4C-9109-4EE4-98BC-1D900717D48E}.Release|x86.ActiveCfg = Release|Any CPU
+		{3E100B4C-9109-4EE4-98BC-1D900717D48E}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

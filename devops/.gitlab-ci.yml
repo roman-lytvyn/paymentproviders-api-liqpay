@@ -10,6 +10,7 @@ variables:
   GIT_DEPTH: 1
   PROJECT: PaymentProviders.Api.LiqPay/PaymentProviders.Api.LiqPay.csproj
   UNIT_TESTS: PaymentProviders.Api.LiqPay.UnitTests/PaymentProviders.Api.LiqPay.UnitTests.csproj
+  INTEGRATION_TESTS: PaymentProviders.Api.LiqPay.IntegrationTests/PaymentProviders.Api.LiqPay.IntegrationTests.csproj
 
 default:
   image: mcr.microsoft.com/dotnet/sdk:10.0
@@ -61,7 +62,8 @@ build:
       - nupkgs/*.nupkg
 
 # ── Tests ────────────────────────────────────────────────────────────────────
-# Unit tests need no LiqPay account and run on every push and merge request.
+# Unit tests need no LiqPay account and run on every push and merge request. The
+# integration tests call the LiqPay sandbox and run on the default branch.
 # The coverage job merges whatever ran into the one figure GitLab shows on
 # merge requests and in the coverage badge.
 
@@ -78,6 +80,37 @@ unit-tests:
     paths:
       - TestResults/
 
+integration-tests:
+  stage: build
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  # The tests share one store, so pipelines take turns.
+  resource_group: liqpay-account
+  variables:
+    ENDPOINT_REPORT: $CI_PROJECT_DIR/TestResults/endpoints.txt
+  <<: *dotnet-cache
+  script:
+    - |
+      # Without keys every test would be skipped and the job would still pass.
+      if [ -z "$LIQPAY_PUBLIC_KEY" ] || [ -z "$LIQPAY_PRIVATE_KEY" ]; then
+        echo "Set the LIQPAY_PUBLIC_KEY and LIQPAY_PRIVATE_KEY CI/CD variables to the keys of a LiqPay sandbox store"
+        exit 1
+      fi
+    - dotnet test "$INTEGRATION_TESTS" --configuration Release --logger "console;verbosity=normal" --collect:"XPlat Code Coverage" --results-directory TestResults/integration
+    - |
+      # Every operation needs a successful call or a reason listed in SandboxLimits.cs.
+      cat "$ENDPOINT_REPORT"
+      # The badge in the README is served from this artifact of the latest successful run on main.
+      sh devops/endpoint-badge.sh "$ENDPOINT_REPORT" TestResults/endpoints.json
+      if grep -Eq "^(MISSING|STALE) " "$ENDPOINT_REPORT"; then
+        echo "Operations without a result or with an outdated reason, see the lines starting with MISSING or STALE"
+        exit 1
+      fi
+  artifacts:
+    when: always
+    paths:
+      - TestResults/
+
 coverage:
   stage: report
   rules:
@@ -86,6 +119,8 @@ coverage:
     - if: $CI_COMMIT_BRANCH
   needs:
     - unit-tests
+    - job: integration-tests
+      optional: true
   script:
     - dotnet tool install --global dotnet-reportgenerator-globaltool
     - export PATH="$PATH:$HOME/.dotnet/tools"

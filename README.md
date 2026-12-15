@@ -22,8 +22,10 @@ dotnet add package PaymentProviders.Api.LiqPay
 
 ## Quick start
 
-Take the public and private key of your store from the LiqPay cabinet, then build the form that sends the customer to
-LiqPay's payment page.
+1. Sign in to the [LiqPay business cabinet](https://www.liqpay.ua/en/adminbusiness) and open your company. The
+   Settings > API tab shows the public key and the private key. A sandbox key pair is available in the same place; see the
+   LiqPay documentation.
+2. Build the form that sends the customer to LiqPay's payment page:
 
 ```csharp
 using PaymentProviders.Api.LiqPay;

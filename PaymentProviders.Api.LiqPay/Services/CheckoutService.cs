@@ -10,9 +10,9 @@ namespace PaymentProviders.Api.LiqPay.Services;
 /// </summary>
 public class CheckoutService
 {
-	private readonly LiqPayTransport _transport;
+	private readonly LiqPaySigner _signer;
 
-	internal CheckoutService(LiqPayTransport transport) => _transport = transport;
+	internal CheckoutService(LiqPaySigner signer) => _signer = signer;
 
 	/// <summary>Builds the signed form that opens the payment page. Nothing is sent from your server.</summary>
 	public LiqPayCheckoutForm BuildForm(LiqPayCheckoutRequest request)
@@ -20,7 +20,7 @@ public class CheckoutService
 		if (request == null)
 			throw new ArgumentNullException(nameof(request));
 
-		var form = _transport.Pack(request.Action, request);
+		var form = _signer.Sign(request.Action, LiqPaySigner.Parameters(request));
 		return new LiqPayCheckoutForm(LiqPayTransport.CheckoutUrl, form["data"], form["signature"]);
 	}
 }

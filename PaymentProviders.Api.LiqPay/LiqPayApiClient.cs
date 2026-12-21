@@ -24,14 +24,15 @@ public sealed class LiqPayApiClient
 			throw new ArgumentException("PrivateKey is required.", nameof(settings));
 
 		var transportHandler = innerHandler ?? new HttpClientHandler();
-		var handler = logger != null ? new HttpLoggingHandler(logger, transportHandler) : transportHandler;
+		var signer = new LiqPaySigner(settings);
+		var handler = new LiqPaySigningHandler(signer, logger != null ? new HttpLoggingHandler(logger, transportHandler) : transportHandler);
 		var httpClient = new HttpClient(handler) { BaseAddress = new Uri(LiqPayTransport.BaseUrl) };
 		httpClient.DefaultRequestHeaders.UserAgent.Add(new System.Net.Http.Headers.ProductInfoHeaderValue("PaymentProviders.Api.LiqPay", typeof(LiqPayApiClient).Assembly.GetName().Version?.ToString(3)));
 		if (settings.Timeout != null)
 			httpClient.Timeout = settings.Timeout.Value;
 
-		var transport = new LiqPayTransport(settings, httpClient);
-		Checkout = new CheckoutService(transport);
+		var transport = new LiqPayTransport(httpClient);
+		Checkout = new CheckoutService(signer);
 		Payments = new PaymentsService(transport);
 		Subscriptions = new SubscriptionsService(transport);
 		Invoices = new InvoicesService(transport);

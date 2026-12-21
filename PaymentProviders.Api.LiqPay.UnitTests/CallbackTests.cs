@@ -187,8 +187,8 @@ public class CallbackTests
 	[Test]
 	public void ACallbackSignedByTheClientTransportIsVerified()
 	{
-		var form = new LiqPayTransport(new LiqPayApiSettings { PublicKey = PublicKey, PrivateKey = PrivateKey }, new HttpClient())
-			.Pack("pay", new LiqPayOrderRequest());
+		var form = new LiqPaySigner(new LiqPayApiSettings { PublicKey = PublicKey, PrivateKey = PrivateKey })
+			.Sign("pay", LiqPaySigner.Parameters(new LiqPayOrderRequest()));
 
 		Assert.That(Callbacks.Verify(form["data"], form["signature"]), Is.True);
 	}

@@ -188,12 +188,12 @@ public class ActionTests : ClientTestBase
 	}
 
 	[Test]
-	public void ARequestIsRequired()
+	public async Task ARequestIsRequired()
 	{
 		var (client, _) = Create();
 
-		Assert.Throws<ArgumentNullException>(() => client.Payments.GetStatusAsync(null!));
-		Assert.Throws<ArgumentNullException>(() => client.Reports.GetPaymentsAsync(null!));
+		Assert.ThrowsAsync<ArgumentNullException>(async () => await client.Payments.GetStatusAsync(null!));
+		Assert.ThrowsAsync<ArgumentNullException>(async () => await client.Reports.GetPaymentsAsync(null!));
 		Assert.Throws<ArgumentNullException>(() => client.Checkout.BuildForm(null!));
 	}
 

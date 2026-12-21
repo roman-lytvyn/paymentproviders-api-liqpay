@@ -10,16 +10,11 @@ namespace PaymentProviders.Api.LiqPay.Transport;
 
 internal sealed class LiqPayTransport
 {
-	public const int ApiVersion = 7;
 	public const string BaseUrl = "https://www.liqpay.ua";
 	public const string CheckoutUrl = "https://www.liqpay.ua/api/3/checkout";
 
-	private readonly LiqPayApiSettings _settings;
-
-	public LiqPayTransport(LiqPayApiSettings settings, HttpClient client)
+	public LiqPayTransport(HttpClient client)
 	{
-		_settings = settings;
-
 		var refit = new RefitSettings { ContentSerializer = new NewtonsoftJsonContentSerializer(LiqPayJson.Settings) };
 		PaymentsApi = RestService.For<ILiqPayPaymentsApi>(client, refit);
 		SubscriptionsApi = RestService.For<ILiqPaySubscriptionsApi>(client, refit);
@@ -43,26 +38,6 @@ internal sealed class LiqPayTransport
 	public ILiqPayReportsApi ReportsApi { get; }
 
 	public ILiqPayPartnersApi PartnersApi { get; }
-
-	/// <summary>The form fields of a request: the <c>data</c> and its <c>signature</c>.</summary>
-	/// <param name="action">Operation of the API.</param>
-	/// <param name="request">Parameters of the operation.</param>
-	public Dictionary<string, string> Pack(string action, LiqPayRequest request)
-	{
-		if (string.IsNullOrWhiteSpace(action))
-			throw new ArgumentException("An action is required.", nameof(action));
-
-		if (request == null)
-			throw new ArgumentNullException(nameof(request));
-
-		var body = JObject.FromObject(request, LiqPayJson.Serializer);
-		body["version"] = ApiVersion;
-		body["public_key"] = _settings.PublicKey;
-		body["action"] = action;
-
-		var data = Convert.ToBase64String(Encoding.UTF8.GetBytes(body.ToString(Formatting.None)));
-		return new Dictionary<string, string> { ["data"] = data, ["signature"] = LiqPaySignature.Sign(_settings.PrivateKey, data) };
-	}
 
 	/// <summary>Reads an answer. It is refused when it reports an error or a failed payment.</summary>
 	public Task<LiqPayResponse<T>> SendAsync<T>(Task<ApiResponse<T>> call) where T : LiqPayResult =>

@@ -1,4 +1,5 @@
 using PaymentProviders.Api.LiqPay.Models;
+using PaymentProviders.Api.LiqPay.Transport;
 using Refit;
 
 namespace PaymentProviders.Api.LiqPay.Services.Api;
@@ -6,47 +7,62 @@ namespace PaymentProviders.Api.LiqPay.Services.Api;
 internal interface ILiqPayPaymentsApi
 {
 	[Post("/api/request")]
-	Task<ApiResponse<LiqPayPayment>> Pay([Body(BodySerializationMethod.UrlEncoded)] Dictionary<string, string> form, CancellationToken cancellationToken);
+	[Headers(LiqPayHeaders.Action + ": " + LiqPayActions.Pay)]
+	Task<ApiResponse<LiqPayPayment>> Pay([Body] LiqPayCardPaymentRequest request, CancellationToken cancellationToken);
 
 	[Post("/api/request")]
-	Task<ApiResponse<LiqPayPayment>> Hold([Body(BodySerializationMethod.UrlEncoded)] Dictionary<string, string> form, CancellationToken cancellationToken);
+	[Headers(LiqPayHeaders.Action + ": " + LiqPayActions.Hold)]
+	Task<ApiResponse<LiqPayPayment>> Hold([Body] LiqPayCardPaymentRequest request, CancellationToken cancellationToken);
 
 	[Post("/api/request")]
-	Task<ApiResponse<LiqPayPayment>> CompleteHold([Body(BodySerializationMethod.UrlEncoded)] Dictionary<string, string> form, CancellationToken cancellationToken);
+	[Headers(LiqPayHeaders.Action + ": " + LiqPayOperations.HoldCompletion)]
+	Task<ApiResponse<LiqPayPayment>> CompleteHold([Body] LiqPayHoldCompletionRequest request, CancellationToken cancellationToken);
 
 	[Post("/api/request")]
-	Task<ApiResponse<LiqPayPayment>> PayByToken([Body(BodySerializationMethod.UrlEncoded)] Dictionary<string, string> form, CancellationToken cancellationToken);
+	[Headers(LiqPayHeaders.Action + ": " + LiqPayOperations.PayByToken)]
+	Task<ApiResponse<LiqPayPayment>> PayByToken([Body] LiqPayTokenPaymentRequest request, CancellationToken cancellationToken);
 
 	[Post("/api/request")]
-	Task<ApiResponse<LiqPayPayment>> PayCash([Body(BodySerializationMethod.UrlEncoded)] Dictionary<string, string> form, CancellationToken cancellationToken);
+	[Headers(LiqPayHeaders.Action + ": " + LiqPayOperations.PayCash)]
+	Task<ApiResponse<LiqPayPayment>> PayCash([Body] LiqPayCodePaymentRequest request, CancellationToken cancellationToken);
 
 	[Post("/api/request")]
-	Task<ApiResponse<LiqPayPayment>> PayByQr([Body(BodySerializationMethod.UrlEncoded)] Dictionary<string, string> form, CancellationToken cancellationToken);
+	[Headers(LiqPayHeaders.Action + ": " + LiqPayOperations.PayByQr)]
+	Task<ApiResponse<LiqPayPayment>> PayByQr([Body] LiqPayCodePaymentRequest request, CancellationToken cancellationToken);
 
 	[Post("/api/request")]
-	Task<ApiResponse<LiqPayQrCode>> CreateStaticQr([Body(BodySerializationMethod.UrlEncoded)] Dictionary<string, string> form, CancellationToken cancellationToken);
+	[Headers(LiqPayHeaders.Action + ": " + LiqPayOperations.StaticQrCreate)]
+	Task<ApiResponse<LiqPayQrCode>> CreateStaticQr([Body] LiqPayStaticQrRequest request, CancellationToken cancellationToken);
 
 	[Post("/api/request")]
-	Task<ApiResponse<LiqPayPreparedPayment>> Prepare([Body(BodySerializationMethod.UrlEncoded)] Dictionary<string, string> form, CancellationToken cancellationToken);
+	[Headers(LiqPayHeaders.Action + ": " + LiqPayOperations.PaymentPrepare)]
+	Task<ApiResponse<LiqPayPreparedPayment>> Prepare([Body] LiqPayPrepareRequest request, CancellationToken cancellationToken);
 
 	[Post("/api/request")]
-	Task<ApiResponse<LiqPayMpiResult>> CheckThreeDs([Body(BodySerializationMethod.UrlEncoded)] Dictionary<string, string> form, CancellationToken cancellationToken);
+	[Headers(LiqPayHeaders.Action + ": " + LiqPayOperations.Mpi)]
+	Task<ApiResponse<LiqPayMpiResult>> CheckThreeDs([Body] LiqPayMpiRequest request, CancellationToken cancellationToken);
 
 	[Post("/api/request")]
-	Task<ApiResponse<LiqPayPayment>> VerifyCard([Body(BodySerializationMethod.UrlEncoded)] Dictionary<string, string> form, CancellationToken cancellationToken);
+	[Headers(LiqPayHeaders.Action + ": " + LiqPayOperations.CardVerification)]
+	Task<ApiResponse<LiqPayPayment>> VerifyCard([Body] LiqPayCardVerificationRequest request, CancellationToken cancellationToken);
 
 	[Post("/api/request")]
-	Task<ApiResponse<LiqPayPayment>> Confirm([Body(BodySerializationMethod.UrlEncoded)] Dictionary<string, string> form, CancellationToken cancellationToken);
+	[Headers(LiqPayHeaders.Action + ": " + LiqPayOperations.Confirm)]
+	Task<ApiResponse<LiqPayPayment>> Confirm([Body] LiqPayConfirmRequest request, CancellationToken cancellationToken);
 
 	[Post("/api/request")]
-	Task<ApiResponse<LiqPayRefund>> Refund([Body(BodySerializationMethod.UrlEncoded)] Dictionary<string, string> form, CancellationToken cancellationToken);
+	[Headers(LiqPayHeaders.Action + ": " + LiqPayOperations.Status)]
+	Task<ApiResponse<LiqPayPayment>> GetStatus([Body] LiqPayOrderRequest request, CancellationToken cancellationToken);
 
 	[Post("/api/request")]
-	Task<ApiResponse<LiqPayPayment>> AddInfo([Body(BodySerializationMethod.UrlEncoded)] Dictionary<string, string> form, CancellationToken cancellationToken);
+	[Headers(LiqPayHeaders.Action + ": " + LiqPayOperations.Refund)]
+	Task<ApiResponse<LiqPayRefund>> Refund([Body] LiqPayRefundRequest request, CancellationToken cancellationToken);
 
 	[Post("/api/request")]
-	Task<ApiResponse<LiqPayResult>> SendReceipt([Body(BodySerializationMethod.UrlEncoded)] Dictionary<string, string> form, CancellationToken cancellationToken);
+	[Headers(LiqPayHeaders.Action + ": " + LiqPayOperations.Data)]
+	Task<ApiResponse<LiqPayPayment>> AddInfo([Body] LiqPayPaymentInfoRequest request, CancellationToken cancellationToken);
 
 	[Post("/api/request")]
-	Task<ApiResponse<LiqPayPayment>> GetStatus([Body(BodySerializationMethod.UrlEncoded)] Dictionary<string, string> form, CancellationToken cancellationToken);
+	[Headers(LiqPayHeaders.Action + ": " + LiqPayOperations.Ticket)]
+	Task<ApiResponse<LiqPayResult>> SendReceipt([Body] LiqPayReceiptRequest request, CancellationToken cancellationToken);
 }

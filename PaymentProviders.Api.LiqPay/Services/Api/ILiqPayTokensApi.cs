@@ -1,4 +1,5 @@
 using PaymentProviders.Api.LiqPay.Models;
+using PaymentProviders.Api.LiqPay.Transport;
 using Refit;
 
 namespace PaymentProviders.Api.LiqPay.Services.Api;
@@ -6,11 +7,14 @@ namespace PaymentProviders.Api.LiqPay.Services.Api;
 internal interface ILiqPayTokensApi
 {
 	[Post("/api/request")]
-	Task<ApiResponse<LiqPayCardToken>> Create([Body(BodySerializationMethod.UrlEncoded)] Dictionary<string, string> form, CancellationToken cancellationToken);
+	[Headers(LiqPayHeaders.Action + ": " + LiqPayOperations.TokenCreate)]
+	Task<ApiResponse<LiqPayCardToken>> Create([Body] LiqPayTokenCreateRequest request, CancellationToken cancellationToken);
 
 	[Post("/api/request")]
-	Task<ApiResponse<LiqPayCardToken>> CreateUnique([Body(BodySerializationMethod.UrlEncoded)] Dictionary<string, string> form, CancellationToken cancellationToken);
+	[Headers(LiqPayHeaders.Action + ": " + LiqPayOperations.TokenCreateUnique)]
+	Task<ApiResponse<LiqPayCardToken>> CreateUnique([Body] LiqPayTokenCreateRequest request, CancellationToken cancellationToken);
 
 	[Post("/api/request")]
-	Task<ApiResponse<LiqPayCardToken>> Update([Body(BodySerializationMethod.UrlEncoded)] Dictionary<string, string> form, CancellationToken cancellationToken);
+	[Headers(LiqPayHeaders.Action + ": " + LiqPayOperations.TokenUpdate)]
+	Task<ApiResponse<LiqPayCardToken>> Update([Body] LiqPayTokenUpdateRequest request, CancellationToken cancellationToken);
 }

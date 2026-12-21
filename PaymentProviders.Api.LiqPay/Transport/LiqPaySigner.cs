@@ -1,3 +1,4 @@
+using PaymentProviders.Api.LiqPay.Models;
 using System.Text;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -13,6 +14,9 @@ internal sealed class LiqPaySigner
 
 	public LiqPaySigner(LiqPayApiSettings settings) => _settings = settings;
 
+	/// <summary>Signs a request model that already names its operation.</summary>
+	public Dictionary<string, string> Sign(LiqPayRequest request) => Sign(Parameters(request));
+
 	/// <param name="parameters">Parameters of the operation as JSON, including its <c>action</c>.</param>
 	public Dictionary<string, string> Sign(JObject parameters)
 	{
@@ -27,5 +31,5 @@ internal sealed class LiqPaySigner
 	}
 
 	/// <summary>The fields of a request model, as JSON.</summary>
-	public static JObject Parameters(object request) => JObject.FromObject(request, LiqPayJson.Serializer);
+	private static JObject Parameters(object request) => JObject.FromObject(request, LiqPayJson.Serializer);
 }

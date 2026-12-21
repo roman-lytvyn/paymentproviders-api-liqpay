@@ -20,9 +20,7 @@ public class CheckoutService
 		if (request == null)
 			throw new ArgumentNullException(nameof(request));
 
-		var parameters = LiqPaySigner.Parameters(request);
-		parameters["action"] = request.Action;
-		var form = _signer.Sign(parameters);
+		var form = _signer.Sign(request);
 		return new LiqPayCheckoutForm(LiqPayTransport.CheckoutUrl, form["data"], form["signature"]);
 	}
 }

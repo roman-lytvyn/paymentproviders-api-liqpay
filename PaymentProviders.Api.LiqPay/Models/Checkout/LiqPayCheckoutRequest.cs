@@ -8,7 +8,14 @@ public class LiqPayCheckoutRequest : LiqPayChargeRequest
 {
 	/// <summary>See <see cref="LiqPayActions"/>.</summary>
 	[JsonIgnore]
-	public string Action { get; set; } = LiqPayActions.Pay;
+	public string Action
+	{
+		get => Operation!;
+		set => Operation = value;
+	}
+
+	/// <summary>Creates a payment with the <see cref="LiqPayActions.Pay"/> action.</summary>
+	public LiqPayCheckoutRequest() => Operation = LiqPayActions.Pay;
 
 	/// <summary>Address the customer returns to, up to 510 characters.</summary>
 	public string? ResultUrl { get; set; }

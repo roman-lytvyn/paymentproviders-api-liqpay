@@ -13,7 +13,4 @@ internal interface ILiqPayInvoicesApi
 
 	[Post("/api/request")]
 	Task<ApiResponse<LiqPayUnitList>> ListUnits([Body] LiqPayUnitsRequest request, CancellationToken cancellationToken);
-
-	[Post("/api/request")]
-	Task<ApiResponse<LiqPayUnitList>> ListUnitsByLanguage([Body] LiqPayUnitsRequest request, CancellationToken cancellationToken);
 }

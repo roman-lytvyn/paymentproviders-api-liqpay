@@ -25,8 +25,7 @@ public class InvoicesService
 	public Task<LiqPayResponse<LiqPayUnitList>> ListUnitsAsync(LiqPayUnitsRequest? request = null, CancellationToken cancellationToken = default)
 	{
 		request ??= new LiqPayUnitsRequest();
-		return _transport.SendAsync(request.Language == null
-			? _transport.InvoicesApi.ListUnits(request.For(LiqPayOperations.InvoiceUnits), cancellationToken)
-			: _transport.InvoicesApi.ListUnitsByLanguage(request.For(LiqPayOperations.InvoiceUnitsByLanguage), cancellationToken));
+		var action = request.Language == null ? LiqPayOperations.InvoiceUnits : LiqPayOperations.InvoiceUnitsByLanguage;
+		return _transport.SendAsync(_transport.InvoicesApi.ListUnits(request.For(action), cancellationToken));
 	}
 }

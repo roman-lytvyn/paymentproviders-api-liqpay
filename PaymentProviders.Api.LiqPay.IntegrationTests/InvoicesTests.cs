@@ -23,6 +23,6 @@ public class InvoicesTests : TestsBase
 	public async Task Units_AreListed()
 	{
 		Ok(await Api.Invoices.ListUnitsAsync());
-		Ok(await Api.Invoices.ListUnitsAsync(new LiqPayUnitsRequest { Language = "en", HideLanguageInNames = true }));
+		Ok(await Api.Invoices.ListUnitsByLanguageAsync(new LiqPayUnitsRequest { Language = "en", HideLanguageInNames = true }));
 	}
 }

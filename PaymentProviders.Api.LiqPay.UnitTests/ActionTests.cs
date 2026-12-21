@@ -28,7 +28,7 @@ public class ActionTests : ClientTestBase
 		("invoice_send", c => c.Invoices.SendAsync(new LiqPayInvoiceRequest())),
 		("invoice_cancel", c => c.Invoices.CancelAsync(new LiqPayOrderRequest { OrderId = "order-1" })),
 		("invoice_units_get_list", c => c.Invoices.ListUnitsAsync()),
-		("invoice_units_get_list_by_lang", c => c.Invoices.ListUnitsAsync(new LiqPayUnitsRequest { Language = "uk", HideLanguageInNames = true })),
+		("invoice_units_get_list_by_lang", c => c.Invoices.ListUnitsByLanguageAsync(new LiqPayUnitsRequest { Language = "uk", HideLanguageInNames = true })),
 		("token_create", c => c.Tokens.CreateAsync(new LiqPayTokenCreateRequest())),
 		("token_create_unique", c => c.Tokens.CreateUniqueAsync(new LiqPayTokenCreateRequest())),
 		("token_update", c => c.Tokens.UpdateAsync(new LiqPayTokenUpdateRequest { CardToken = "t", CardTokenAction = LiqPayTokenActions.Delete })),

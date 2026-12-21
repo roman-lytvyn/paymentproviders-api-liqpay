@@ -18,14 +18,11 @@ public class InvoicesService
 	public Task<LiqPayResponse<LiqPayInvoice>> CancelAsync(LiqPayOrderRequest request, CancellationToken cancellationToken = default) =>
 		_transport.SendAsync(_transport.InvoicesApi.Cancel(request.For(LiqPayOperations.InvoiceCancel), cancellationToken));
 
-	/// <summary>
-	/// The units of measure of invoice lines: <c>invoice_units_get_list</c>, or <c>invoice_units_get_list_by_lang</c>
-	/// when <see cref="LiqPayRequest.Language"/> is set.
-	/// </summary>
-	public Task<LiqPayResponse<LiqPayUnitList>> ListUnitsAsync(LiqPayUnitsRequest? request = null, CancellationToken cancellationToken = default)
-	{
-		request ??= new LiqPayUnitsRequest();
-		var action = request.Language == null ? LiqPayOperations.InvoiceUnits : LiqPayOperations.InvoiceUnitsByLanguage;
-		return _transport.SendAsync(_transport.InvoicesApi.ListUnits(request.For(action), cancellationToken));
-	}
+	/// <summary>The units of measure of invoice lines.</summary>
+	public Task<LiqPayResponse<LiqPayUnitList>> ListUnitsAsync(CancellationToken cancellationToken = default) =>
+		_transport.SendAsync(_transport.InvoicesApi.ListUnits(new LiqPayUnitsRequest().For(LiqPayOperations.InvoiceUnits), cancellationToken));
+
+	/// <summary>The units of measure of invoice lines with names in the <see cref="LiqPayRequest.Language"/> of the request.</summary>
+	public Task<LiqPayResponse<LiqPayUnitList>> ListUnitsByLanguageAsync(LiqPayUnitsRequest request, CancellationToken cancellationToken = default) =>
+		_transport.SendAsync(_transport.InvoicesApi.ListUnitsByLanguage(request.For(LiqPayOperations.InvoiceUnitsByLanguage), cancellationToken));
 }

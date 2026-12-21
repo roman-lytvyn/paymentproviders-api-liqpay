@@ -13,16 +13,14 @@ internal sealed class LiqPaySigner
 
 	public LiqPaySigner(LiqPayApiSettings settings) => _settings = settings;
 
-	/// <param name="action">Operation of the API.</param>
-	/// <param name="parameters">Parameters of the operation, as JSON.</param>
-	public Dictionary<string, string> Sign(string action, JObject parameters)
+	/// <param name="parameters">Parameters of the operation as JSON, including its <c>action</c>.</param>
+	public Dictionary<string, string> Sign(JObject parameters)
 	{
-		if (string.IsNullOrWhiteSpace(action))
-			throw new ArgumentException("An action is required.", nameof(action));
+		if (string.IsNullOrWhiteSpace((string?)parameters["action"]))
+			throw new ArgumentException("An action is required.", nameof(parameters));
 
 		parameters["version"] = ApiVersion;
 		parameters["public_key"] = _settings.PublicKey;
-		parameters["action"] = action;
 
 		var data = Convert.ToBase64String(Encoding.UTF8.GetBytes(parameters.ToString(Formatting.None)));
 		return new Dictionary<string, string> { ["data"] = data, ["signature"] = LiqPaySignature.Sign(_settings.PrivateKey, data) };

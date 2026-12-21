@@ -38,7 +38,7 @@ public class TokensTests : TestsBase
 	[Test]
 	public async Task Update_OfAnUnknownToken_ReportsItInTheAnswer()
 	{
-		var token = Ok(await Api.Tokens.UpdateAsync("unknown-token", LiqPayTokenActions.Delete));
+		var token = Ok(await Api.Tokens.UpdateAsync(new LiqPayTokenUpdateRequest { CardToken = "unknown-token", CardTokenAction = LiqPayTokenActions.Delete }));
 
 		Assert.That(token.ErrCode, Is.EqualTo("err_card_token_not_found"));
 	}

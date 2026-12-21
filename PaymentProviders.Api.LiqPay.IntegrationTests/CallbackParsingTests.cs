@@ -1,5 +1,7 @@
 using System.Text;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
+using PaymentProviders.Api.LiqPay.Models;
 using PaymentProviders.Api.LiqPay.Transport;
 using PaymentProviders.Api.LiqPay.Webhooks;
 
@@ -12,15 +14,21 @@ namespace PaymentProviders.Api.LiqPay.IntegrationTests;
 /// </summary>
 public class CallbackParsingTests : TestsBase
 {
+	private static readonly JsonSerializerSettings SnakeCase = new()
+	{
+		NullValueHandling = NullValueHandling.Ignore,
+		ContractResolver = new DefaultContractResolver { NamingStrategy = new SnakeCaseNamingStrategy() }
+	};
+
 	private static LiqPayCallbacks Callbacks => new(LiqPayTestConfig.PublicKey!, LiqPayTestConfig.PrivateKey!);
 
 	/// <summary>The <c>data</c> and <c>signature</c> LiqPay would post for the current state of an order.</summary>
 	private static async Task<(string Data, string Signature)> CallbackOf(string orderId)
 	{
-		var status = await Api.Requests.SendAsync("status", new Dictionary<string, dynamic> { ["order_id"] = orderId });
+		var status = await Api.Payments.GetStatusAsync(new LiqPayOrderRequest { OrderId = orderId });
 		Assert.That(status.IsSuccess || status.Value != null, Is.True, Describe(status));
 
-		var data = Convert.ToBase64String(Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(status.Value)));
+		var data = Convert.ToBase64String(Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(status.Value, SnakeCase)));
 		return (data, LiqPaySignature.Sign(LiqPayTestConfig.PrivateKey!, data));
 	}
 
@@ -49,7 +57,7 @@ public class CallbackParsingTests : TestsBase
 	{
 		var orderId = UniqueOrder("cb");
 		Ok(await Api.Payments.PayAsync(CardPayment(orderId)));
-		var status = Ok(await Api.Payments.GetStatusAsync(orderId));
+		var status = Ok(await Api.Payments.GetStatusAsync(new LiqPayOrderRequest { OrderId = orderId }));
 
 		var (data, _) = await CallbackOf(orderId);
 		var payment = LiqPayCallbacks.Parse(data);
@@ -93,7 +101,7 @@ public class CallbackParsingTests : TestsBase
 	{
 		var orderId = UniqueOrder("cb");
 		Ok(await Api.Payments.PayAsync(CardPayment(orderId)));
-		Ok(await Api.Payments.RefundAsync(orderId, 1.5m));
+		Ok(await Api.Payments.RefundAsync(new LiqPayRefundRequest { OrderId = orderId, Amount = 1.5m }));
 
 		var (data, signature) = await CallbackOf(orderId);
 

@@ -17,36 +17,36 @@ public class ActionTests : ClientTestBase
 		("payment_prepare", c => c.Payments.PrepareAsync(new LiqPayPrepareRequest())),
 		("mpi", c => c.Payments.CheckThreeDsAsync(new LiqPayMpiRequest())),
 		("cardverification", c => c.Payments.VerifyCardAsync(new LiqPayCardVerificationRequest())),
-		("confirm", c => c.Payments.ConfirmAsync("t")),
-		("status", c => c.Payments.GetStatusAsync("order-1")),
-		("refund", c => c.Payments.RefundAsync("order-1", 1m)),
-		("data", c => c.Payments.AddInfoAsync("order-1", "info")),
-		("ticket", c => c.Payments.SendReceiptAsync("order-1", "jane.doe@example.com")),
+		("confirm", c => c.Payments.ConfirmAsync(new LiqPayConfirmRequest { ConfirmToken = "t" })),
+		("status", c => c.Payments.GetStatusAsync(new LiqPayOrderRequest { OrderId = "order-1" })),
+		("refund", c => c.Payments.RefundAsync(new LiqPayRefundRequest { OrderId = "order-1", Amount = 1m })),
+		("data", c => c.Payments.AddInfoAsync(new LiqPayPaymentInfoRequest { OrderId = "order-1", Info = "info" })),
+		("ticket", c => c.Payments.SendReceiptAsync(new LiqPayReceiptRequest { OrderId = "order-1", Email = "jane.doe@example.com" })),
 		("subscribe", c => c.Subscriptions.CreateAsync(new LiqPaySubscriptionRequest())),
 		("subscribe_update", c => c.Subscriptions.UpdateAsync(new LiqPaySubscriptionUpdateRequest())),
-		("unsubscribe", c => c.Subscriptions.CancelAsync("order-1")),
+		("unsubscribe", c => c.Subscriptions.CancelAsync(new LiqPayOrderRequest { OrderId = "order-1" })),
 		("invoice_send", c => c.Invoices.SendAsync(new LiqPayInvoiceRequest())),
-		("invoice_cancel", c => c.Invoices.CancelAsync("order-1")),
+		("invoice_cancel", c => c.Invoices.CancelAsync(new LiqPayOrderRequest { OrderId = "order-1" })),
 		("invoice_units_get_list", c => c.Invoices.ListUnitsAsync()),
-		("invoice_units_get_list_by_lang", c => c.Invoices.ListUnitsAsync("uk", true)),
+		("invoice_units_get_list_by_lang", c => c.Invoices.ListUnitsAsync(new LiqPayUnitsRequest { Language = "uk", HideLanguageInNames = true })),
 		("token_create", c => c.Tokens.CreateAsync(new LiqPayTokenCreateRequest())),
 		("token_create_unique", c => c.Tokens.CreateUniqueAsync(new LiqPayTokenCreateRequest())),
-		("token_update", c => c.Tokens.UpdateAsync("t", LiqPayTokenActions.Delete)),
+		("token_update", c => c.Tokens.UpdateAsync(new LiqPayTokenUpdateRequest { CardToken = "t", CardTokenAction = LiqPayTokenActions.Delete })),
 		("p2pcredit", c => c.Transfers.PayOutAsync(new LiqPayPayoutRequest())),
 		("p2pdebit", c => c.Transfers.DebitCardAsync(new LiqPayCardDebitRequest())),
 		("reports", c => c.Reports.GetPaymentsAsync(new LiqPayArchiveRequest())),
-		("reports_compensation", c => c.Reports.GetCompensationsAsync("2021-11-23")),
-		("reports_compensation", c => c.Reports.GetCompensationAsync(1)),
-		("register", c => c.Reports.GetRegisterAsync("2021-11-23")),
+		("reports_compensation", c => c.Reports.GetCompensationsAsync(new LiqPayCompensationRequest { Date = "2021-11-23" })),
+		("reports_compensation", c => c.Reports.GetCompensationsAsync(new LiqPayCompensationRequest { CompensationId = 1 })),
+		("register", c => c.Reports.GetRegisterAsync(new LiqPayRegisterRequest { Date = "2021-11-23" })),
 		("reports_compensation_file", c => c.Reports.RequestRegisterFileAsync(new LiqPayRegisterFileRequest())),
-		("reports_compensation_file_status", c => c.Reports.GetRegisterFileStatusAsync("t")),
-		("agent_info_merchant", c => c.Partners.GetStoreAsync("i1")),
-		("agent_info_user", c => c.Partners.FindStoreByPhoneAsync("380950000001")),
+		("reports_compensation_file_status", c => c.Reports.GetRegisterFileStatusAsync(new LiqPayRegisterFileStatusRequest { RegisterToken = "t" })),
+		("agent_info_merchant", c => c.Partners.GetStoreAsync(new LiqPayStoreRequest { MerchantPublicKey = "i1" })),
+		("agent_info_user", c => c.Partners.FindStoreByPhoneAsync(new LiqPayStoreByPhoneRequest { Phone = "380950000001" })),
 		("agent_shop_create", c => c.Partners.CreateStoreAsync(new LiqPayShopRequest())),
 		("agent_shop_edit", c => c.Partners.UpdateStoreAsync(new LiqPayShopRequest())),
 		("agent_shop_register", c => c.Partners.RegisterStoreAsync(new LiqPayShopRequest())),
-		("agent_info_mcc_codes", c => c.Partners.ListMccCodesAsync("uk")),
-		("agent_info_mcc_docs", c => c.Partners.ListMccDocumentsAsync("5411", "uk"))
+		("agent_info_mcc_codes", c => c.Partners.ListMccCodesAsync(new LiqPayMccCodesRequest { Language = "uk" })),
+		("agent_info_mcc_docs", c => c.Partners.ListMccDocumentsAsync(new LiqPayMccDocumentsRequest { MccCode = "5411", Language = "uk" }))
 	};
 
 	private static IEnumerable<TestCaseData> Cases() =>
@@ -76,8 +76,7 @@ public class ActionTests : ClientTestBase
 			OrderId = "order-1", Amount = 10.50m, Currency = LiqPayCurrencies.Uah, Description = "Книга",
 			Card = "4242424242424242", CardExpMonth = "03", CardExpYear = "30", CardCvv = "111",
 			DsTransId = "ds-1", PayType = LiqPayWalletTypes.GooglePay, RecurringByToken = "1", IsRecurring = false,
-			SplitRules = new() { new LiqPaySplitRule { PublicKey = "i2", Amount = 2m, CommissionPayer = "sender" } },
-			AdditionalParameters = { ["letter_of_credit"] = 1 }
+			SplitRules = new() { new LiqPaySplitRule { PublicKey = "i2", Amount = 2m, CommissionPayer = "sender" } }
 		});
 
 		var sent = Sent(handler);
@@ -89,7 +88,6 @@ public class ActionTests : ClientTestBase
 		Assert.That((string?)sent["recurringbytoken"], Is.EqualTo("1"));
 		Assert.That((bool)sent["is_recurring"]!, Is.False);
 		Assert.That((string?)sent["split_rules"]![0]!["commission_payer"], Is.EqualTo("sender"));
-		Assert.That((int)sent["letter_of_credit"]!, Is.EqualTo(1));
 		Assert.That(sent.ContainsKey("phone"), Is.False);
 	}
 
@@ -133,19 +131,18 @@ public class ActionTests : ClientTestBase
 	public async Task AConfirmationCarriesTheCode()
 	{
 		var (client, handler) = Create();
-		await client.Payments.ConfirmWithOtpAsync("token-1", "123456");
+		await client.Payments.ConfirmAsync(new LiqPayConfirmRequest { ConfirmToken = "token-1", Otp = "123456" });
 		Assert.That((string?)Sent(handler)["otp"], Is.EqualTo("123456"));
+		Assert.That((string?)Sent(handler)["confirm_token"], Is.EqualTo("token-1"));
 
 		(client, handler) = Create();
-		await client.Payments.ConfirmWithCvvAsync("token-1", "111");
+		await client.Payments.ConfirmAsync(new LiqPayConfirmRequest { ConfirmToken = "token-1", CardCvv = "111" });
 		Assert.That((string?)Sent(handler)["card_cvv"], Is.EqualTo("111"));
-		Assert.That((string?)Sent(handler)["confirm_token"], Is.EqualTo("token-1"));
 
 		(client, handler) = Create();
-		await client.Payments.ConfirmWithPhoneAsync("token-1", "380991112233");
+		await client.Payments.ConfirmAsync(new LiqPayConfirmRequest { ConfirmToken = "token-1", Phone = "380991112233" });
 		Assert.That((string?)Sent(handler)["phone"], Is.EqualTo("380991112233"));
-		Assert.That((string?)Sent(handler)["confirm_token"], Is.EqualTo("token-1"));
-		Assert.Throws<ArgumentException>(() => client.Payments.ConfirmWithPhoneAsync("token-1", " "));
+		Assert.That(Sent(handler).ContainsKey("otp"), Is.False);
 	}
 
 	[Test]
@@ -170,7 +167,8 @@ public class ActionTests : ClientTestBase
 	{
 		var (client, handler) = Create();
 
-		await client.Payments.SendReceiptAsync("order-1", "jane.doe@example.com", 7, "en");
+		await client.Payments.SendReceiptAsync(new LiqPayReceiptRequest
+			{ OrderId = "order-1", Email = "jane.doe@example.com", PaymentId = 7, Language = "en" });
 
 		var sent = Sent(handler);
 		Assert.That((long)sent["payment_id"]!, Is.EqualTo(7));
@@ -178,43 +176,41 @@ public class ActionTests : ClientTestBase
 	}
 
 	[Test]
-	public async Task AnyActionCanBeSent()
+	public async Task TheRegisterAndCompensationsAreAskedAsJson()
 	{
 		var (client, handler) = Create("{\"result\":\"success\",\"data\":[]}");
+		await client.Reports.GetRegisterAsync(new LiqPayRegisterRequest { Date = "2021-11-23" });
+		Assert.That((string?)Sent(handler)["format"], Is.EqualTo("json"));
 
-		var response = await client.Requests.SendAsync("register", new Dictionary<string, dynamic> { ["date"] = "2021-11-23", ["format"] = "xml" });
-
-		Assert.That(response.IsSuccess, Is.True);
-		Assert.That((string?)Sent(handler)["format"], Is.EqualTo("xml"));
-		Assert.Throws<ArgumentException>(() => client.Requests.SendAsync(" ").GetAwaiter().GetResult());
+		(client, handler) = Create("{\"result\":\"success\",\"data\":[]}");
+		await client.Reports.GetCompensationsAsync(new LiqPayCompensationRequest { Date = "2021-11-23" });
+		Assert.That((string?)Sent(handler)["resp_format"], Is.EqualTo("json"));
 	}
 
 	[Test]
-	public void RequiredValuesAreChecked()
+	public void ARequestIsRequired()
 	{
 		var (client, _) = Create();
 
-		Assert.Throws<ArgumentException>(() => client.Payments.GetStatusAsync(""));
-		Assert.Throws<ArgumentException>(() => client.Payments.ConfirmAsync(" "));
+		Assert.Throws<ArgumentNullException>(() => client.Payments.GetStatusAsync(null!));
 		Assert.Throws<ArgumentNullException>(() => client.Reports.GetPaymentsAsync(null!));
-		Assert.Throws<ArgumentNullException>(() => client.Checkout.CreateForm(null!));
+		Assert.Throws<ArgumentNullException>(() => client.Checkout.BuildForm(null!));
 	}
 
 	[Test]
 	public async Task AnswersAreRead()
 	{
 		var (client, _) = Create("{\"result\":\"success\",\"data\":[{\"compensation_id\":91330,\"create_date\":\"2016-11-15 00:02:14\"}]}");
-		var list = await client.Reports.GetCompensationsAsync("2016-11-15");
-		Assert.That((long)list.Value!.Data![0]["compensation_id"]!, Is.EqualTo(91330));
-		Assert.That((string?)list.Value.Data[0]["create_date"], Is.EqualTo("2016-11-15 00:02:14"));
+		var list = await client.Reports.GetCompensationsAsync(new LiqPayCompensationRequest { Date = "2016-11-15" });
+		Assert.That(list.Value!.Data![0].CompensationId, Is.EqualTo(91330));
+		Assert.That(list.Value.Data[0].CreateDate, Is.EqualTo("2016-11-15 00:02:14"));
 
 		(client, _) = Create("{\"status\":\"success\",\"card_token\":\"t\",\"card_token_info\":{\"tokenSuffix\":\"1234\",\"status\":\"ACTIVE\"},\"brand\":\"x\"}");
 		var token = await client.Tokens.CreateAsync(new LiqPayTokenCreateRequest());
 		Assert.That(token.Value!.CardTokenInfo!.TokenSuffix, Is.EqualTo("1234"));
-		Assert.That((string?)token.Value.AdditionalParameters["brand"], Is.EqualTo("x"));
 
 		(client, _) = Create("{\"result\":\"success\",\"mcc_codes\":[{\"id\":1,\"mcc_code\":5411,\"parent_id\":2}]}");
-		var codes = await client.Partners.ListMccCodesAsync();
+		var codes = await client.Partners.ListMccCodesAsync(new LiqPayMccCodesRequest());
 		Assert.That(codes.Value!.MccCodes![0].MccCode, Is.EqualTo(5411));
 	}
 }

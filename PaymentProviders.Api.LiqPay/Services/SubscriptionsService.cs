@@ -16,9 +16,9 @@ public class SubscriptionsService
 
 	/// <summary>Changes the amount, currency or description (<c>subscribe_update</c>).</summary>
 	public Task<LiqPayResponse<LiqPayPayment>> UpdateAsync(LiqPaySubscriptionUpdateRequest request, CancellationToken cancellationToken = default) =>
-		_transport.SendAsync<LiqPayPayment>("subscribe_update", request, cancellationToken);
+		_transport.SendAsync<LiqPayPayment>(LiqPayOperations.SubscribeUpdate, request, cancellationToken);
 
 	/// <summary>Stops a regular payment (<c>unsubscribe</c>).</summary>
-	public Task<LiqPayResponse<LiqPayPayment>> CancelAsync(string orderId, CancellationToken cancellationToken = default) =>
-		_transport.SendAsync<LiqPayPayment>("unsubscribe", PaymentsService.Order(orderId), cancellationToken);
+	public Task<LiqPayResponse<LiqPayPayment>> CancelAsync(LiqPayOrderRequest request, CancellationToken cancellationToken = default) =>
+		_transport.SendAsync<LiqPayPayment>(LiqPayOperations.Unsubscribe, request, cancellationToken);
 }

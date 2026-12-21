@@ -1,3 +1,4 @@
+using PaymentProviders.Api.LiqPay.Models;
 using System.Text;
 using Newtonsoft.Json.Linq;
 using PaymentProviders.Api.LiqPay.Transport;
@@ -132,12 +133,11 @@ public class CallbackTests
 	}
 
 	[Test]
-	public void FieldsWithoutAPropertyAreKept()
+	public void FieldsWithoutAPropertyAreIgnored()
 	{
 		var payment = LiqPayCallbacks.Parse(Encode("{\"status\":\"success\",\"new_field\":\"x\",\"confirm_otp_length\":6}"));
 
-		Assert.That((string?)payment.AdditionalParameters["new_field"], Is.EqualTo("x"));
-		Assert.That((int)payment.AdditionalParameters["confirm_otp_length"], Is.EqualTo(6));
+		Assert.That(payment.Status, Is.EqualTo(LiqPayStatuses.Success));
 	}
 
 	[Test]
@@ -188,7 +188,7 @@ public class CallbackTests
 	public void ACallbackSignedByTheClientTransportIsVerified()
 	{
 		var (data, signature) = new LiqPayTransport(new LiqPayApiSettings { PublicKey = PublicKey, PrivateKey = PrivateKey }, new HttpClient())
-			.Pack("pay", new JObject());
+			.Pack("pay", new LiqPayOrderRequest());
 
 		Assert.That(Callbacks.Verify(data, signature), Is.True);
 	}

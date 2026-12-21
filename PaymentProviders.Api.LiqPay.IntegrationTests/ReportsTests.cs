@@ -23,13 +23,13 @@ public class ReportsTests : TestsBase
 
 		var archive = Ok(await Api.Reports.GetPaymentsAsync(new LiqPayArchiveRequest { DateFrom = now.AddHours(-1), DateTo = now.AddMinutes(1) }));
 
-		Assert.That(archive.Data!.Any(row => (string?)row["order_id"] == orderId), Is.True);
+		Assert.That(archive.Data!.Any(row => row.OrderId == orderId), Is.True);
 	}
 
 	[Test]
 	public async Task Compensations_OfADayAreListed()
 	{
-		var list = Ok(await Api.Reports.GetCompensationsAsync(Yesterday));
+		var list = Ok(await Api.Reports.GetCompensationsAsync(new LiqPayCompensationRequest { Date = Yesterday }));
 
 		Assert.That(list.Data, Is.Not.Null);
 	}
@@ -37,7 +37,7 @@ public class ReportsTests : TestsBase
 	[Test]
 	public async Task Register_OfADayIsListed()
 	{
-		var list = Ok(await Api.Reports.GetRegisterAsync(Yesterday));
+		var list = Ok(await Api.Reports.GetRegisterAsync(new LiqPayRegisterRequest { Date = Yesterday }));
 
 		Assert.That(list.Data, Is.Not.Null);
 	}
@@ -53,6 +53,6 @@ public class ReportsTests : TestsBase
 	[Test]
 	public async Task RegisterFileStatus_OfAnUnknownToken_IsRefused()
 	{
-		RefusedWith(await Api.Reports.GetRegisterFileStatusAsync("unknown-token"), "token_not_found");
+		RefusedWith(await Api.Reports.GetRegisterFileStatusAsync(new LiqPayRegisterFileStatusRequest { RegisterToken = "unknown-token" }), "token_not_found");
 	}
 }

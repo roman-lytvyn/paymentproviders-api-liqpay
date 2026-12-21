@@ -32,7 +32,7 @@ public class SubscriptionsTests : TestsBase
 			Description = "Integration test update"
 		}));
 
-		var cancelled = Ok(await Api.Subscriptions.CancelAsync(orderId));
+		var cancelled = Ok(await Api.Subscriptions.CancelAsync(new LiqPayOrderRequest { OrderId = orderId }));
 		Assert.That(cancelled.Status, Is.EqualTo(LiqPayStatuses.Unsubscribed));
 	}
 }

@@ -1,4 +1,3 @@
-using Newtonsoft.Json.Linq;
 using PaymentProviders.Api.LiqPay.Models;
 using PaymentProviders.Api.LiqPay.Transport;
 
@@ -13,20 +12,13 @@ public class TokensService
 
 	/// <summary>Creates a token (<c>token_create</c>).</summary>
 	public Task<LiqPayResponse<LiqPayCardToken>> CreateAsync(LiqPayTokenCreateRequest request, CancellationToken cancellationToken = default) =>
-		_transport.SendAsync<LiqPayCardToken>("token_create", request, cancellationToken);
+		_transport.SendAsync<LiqPayCardToken>(LiqPayOperations.TokenCreate, request, cancellationToken);
 
 	/// <summary>Creates a unique token (<c>token_create_unique</c>).</summary>
 	public Task<LiqPayResponse<LiqPayCardToken>> CreateUniqueAsync(LiqPayTokenCreateRequest request, CancellationToken cancellationToken = default) =>
-		_transport.SendAsync<LiqPayCardToken>("token_create_unique", request, cancellationToken);
+		_transport.SendAsync<LiqPayCardToken>(LiqPayOperations.TokenCreateUnique, request, cancellationToken);
 
 	/// <summary>Suspends, resumes or deletes a token (<c>token_update</c>).</summary>
-	/// <param name="cardToken">The token.</param>
-	/// <param name="tokenAction">See <see cref="LiqPayTokenActions"/>.</param>
-	/// <param name="cancellationToken">Cancels the call.</param>
-	public Task<LiqPayResponse<LiqPayCardToken>> UpdateAsync(string cardToken, string tokenAction, CancellationToken cancellationToken = default) =>
-		_transport.SendAsync<LiqPayCardToken>("token_update", new JObject
-		{
-			["card_token"] = PaymentsService.Required(cardToken, nameof(cardToken)),
-			["card_token_action"] = PaymentsService.Required(tokenAction, nameof(tokenAction))
-		}, cancellationToken);
+	public Task<LiqPayResponse<LiqPayCardToken>> UpdateAsync(LiqPayTokenUpdateRequest request, CancellationToken cancellationToken = default) =>
+		_transport.SendAsync<LiqPayCardToken>(LiqPayOperations.TokenUpdate, request, cancellationToken);
 }

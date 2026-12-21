@@ -33,7 +33,7 @@ using PaymentProviders.Api.LiqPay.Models;
 
 var liqpay = LiqPayApiClient.Create(publicKey, privateKey);
 
-var form = liqpay.Checkout.CreateForm(new LiqPayCheckoutRequest
+var form = liqpay.Checkout.BuildForm(new LiqPayCheckoutRequest
 {
     OrderId = "order-1",
     Amount = 100,
@@ -43,7 +43,7 @@ var form = liqpay.Checkout.CreateForm(new LiqPayCheckoutRequest
     ServerUrl = "https://shop.example.com/liqpay/callback"
 });
 
-var html = form.ToHtml();   // or post form.Data and form.Signature to form.Action yourself
+var html = form.ToHtml();   // or post form.Data and form.Signature to form.Url yourself
 ```
 
 Keys that start with `sandbox_` run in test mode and move no money. Test cards: `4242424242424242` succeeds,
@@ -56,7 +56,7 @@ Amounts are in units of the currency: `100.50m` is 100 hryvnias 50 kopiykas.
 ### Check a payment
 
 ```csharp
-var payment = await liqpay.Payments.GetStatusAsync("order-1");
+var payment = await liqpay.Payments.GetStatusAsync(new LiqPayOrderRequest { OrderId = "order-1" });
 
 if (payment.IsSuccess && payment.Value!.Status == LiqPayStatuses.Success)
     Console.WriteLine(payment.Value.PaymentId);
@@ -73,7 +73,7 @@ await liqpay.Payments.CompleteHoldAsync(new LiqPayHoldCompletionRequest { OrderI
 ### Refund a payment
 
 ```csharp
-var refund = await liqpay.Payments.RefundAsync("order-1", 20);
+var refund = await liqpay.Payments.RefundAsync(new LiqPayRefundRequest { OrderId = "order-1", Amount = 20 });
 ```
 
 ### Send an invoice
@@ -96,7 +96,7 @@ Console.WriteLine(invoice.Value?.Href);
 On the payment page:
 
 ```csharp
-var form = liqpay.Checkout.CreateForm(new LiqPayCheckoutRequest
+var form = liqpay.Checkout.BuildForm(new LiqPayCheckoutRequest
 {
     Action = LiqPayActions.Subscribe,
     OrderId = "membership-1",
@@ -147,24 +147,7 @@ var paid = await liqpay.Payments.PayAsync(new LiqPayCardPaymentRequest
 });
 
 if (paid.Value?.Status == LiqPayStatuses.OtpVerify)
-    await liqpay.Payments.ConfirmWithOtpAsync(paid.Value.ConfirmToken!, password);
-```
-
-### Parameters and actions without their own member
-
-Every request takes further parameters by their LiqPay names, and `Requests` sends any action:
-
-```csharp
-var request = new LiqPayCheckoutRequest
-{
-    OrderId = "order-5",
-    Amount = 100,
-    Currency = LiqPayCurrencies.Uah,
-    Description = "Order 5",
-    AdditionalParameters = { ["parameter_name"] = "value" }
-};
-
-var answer = await liqpay.Requests.SendAsync("status", new { OrderId = "order-1" });
+    await liqpay.Payments.ConfirmAsync(new LiqPayConfirmRequest { ConfirmToken = paid.Value.ConfirmToken!, Otp = password });
 ```
 
 PrivatBank's public exchange rate API and the data exchange with point of sale systems are separate services and are
@@ -186,7 +169,7 @@ wait for money or for the customer: follow its `Status`, or the callbacks. `GetS
 finds, a failed one included.
 
 ```csharp
-var response = await liqpay.Payments.RefundAsync("order-1", 20);
+var response = await liqpay.Payments.RefundAsync(new LiqPayRefundRequest { OrderId = "order-1", Amount = 20 });
 
 if (!response.IsSuccess)
     Console.WriteLine($"{response.Error!.Code}: {response.Error.Message}");
@@ -199,7 +182,7 @@ Every call takes an optional `CancellationToken`:
 ```csharp
 using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
 
-var payment = await liqpay.Payments.GetStatusAsync("order-1", timeout.Token);
+var payment = await liqpay.Payments.GetStatusAsync(new LiqPayOrderRequest { OrderId = "order-1" }, timeout.Token);
 ```
 
 The request timeout is a setting. The third argument of the constructor takes your own `HttpMessageHandler`, for

@@ -39,7 +39,6 @@ public sealed class LiqPayApiClient
 		Transfers = new TransfersService(transport);
 		Reports = new ReportsService(transport);
 		Partners = new PartnersService(transport);
-		Requests = new RequestsService(transport);
 	}
 
 	/// <summary>LiqPay's own payment page.</summary>
@@ -65,9 +64,6 @@ public sealed class LiqPayApiClient
 
 	/// <summary>Stores an agent creates and manages.</summary>
 	public PartnersService Partners { get; }
-
-	/// <summary>Any other action of the LiqPay API.</summary>
-	public RequestsService Requests { get; }
 
 	/// <summary>Creates a client from the public and private key of a store.</summary>
 	public static LiqPayApiClient Create(string publicKey, string privateKey) =>

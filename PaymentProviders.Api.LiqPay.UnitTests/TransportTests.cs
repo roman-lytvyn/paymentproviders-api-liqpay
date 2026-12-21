@@ -12,7 +12,7 @@ public class TransportTests : ClientTestBase
 	{
 		var (client, handler) = Create();
 
-		await client.Payments.GetStatusAsync("order-1");
+		await client.Payments.GetStatusAsync(new LiqPayOrderRequest { OrderId = "order-1" });
 
 		var request = handler.Requests.Single();
 		Assert.That(request.Method, Is.EqualTo(HttpMethod.Post));
@@ -33,7 +33,7 @@ public class TransportTests : ClientTestBase
 	{
 		var (client, _) = Create("{\"result\":\"error\",\"status\":\"error\",\"err_code\":\"err_auth\",\"err_description\":\"Not authorised\"}");
 
-		var response = await client.Payments.RefundAsync("order-1", 1m);
+		var response = await client.Payments.RefundAsync(new LiqPayRefundRequest { OrderId = "order-1", Amount = 1m });
 
 		Assert.That(response.IsSuccess, Is.False);
 		Assert.That(response.Error!.Code, Is.EqualTo("err_auth"));
@@ -58,7 +58,7 @@ public class TransportTests : ClientTestBase
 	{
 		var (client, _) = Create("{\"result\":\"ok\",\"status\":\"failure\",\"err_code\":\"limit\",\"payment_id\":7,\"amount\":\"10.50\"}");
 
-		var response = await client.Payments.GetStatusAsync("order-1");
+		var response = await client.Payments.GetStatusAsync(new LiqPayOrderRequest { OrderId = "order-1" });
 
 		Assert.That(response.IsSuccess, Is.True);
 		Assert.That(response.Value!.Status, Is.EqualTo(LiqPayStatuses.Failure));
@@ -70,7 +70,7 @@ public class TransportTests : ClientTestBase
 	{
 		var (client, _) = Create("{\"result\":\"error\",\"status\":\"error\",\"err_code\":\"payment_not_found\"}");
 
-		var response = await client.Payments.GetStatusAsync("order-1");
+		var response = await client.Payments.GetStatusAsync(new LiqPayOrderRequest { OrderId = "order-1" });
 
 		Assert.That(response.IsSuccess, Is.False);
 		Assert.That(response.Error!.Code, Is.EqualTo("payment_not_found"));
@@ -95,7 +95,7 @@ public class TransportTests : ClientTestBase
 	{
 		var (client, _) = Create(body, status);
 
-		var response = await client.Payments.GetStatusAsync("order-1");
+		var response = await client.Payments.GetStatusAsync(new LiqPayOrderRequest { OrderId = "order-1" });
 
 		Assert.That(response.IsSuccess, Is.False);
 		Assert.That(response.Error!.Message, Is.EqualTo(message));
@@ -107,7 +107,7 @@ public class TransportTests : ClientTestBase
 	{
 		var (client, _) = Create("{\"result\":\"ok\",\"payment_id\":\"not-a-number\"}");
 
-		var response = await client.Payments.GetStatusAsync("order-1");
+		var response = await client.Payments.GetStatusAsync(new LiqPayOrderRequest { OrderId = "order-1" });
 
 		Assert.That(response.IsSuccess, Is.False);
 		Assert.That(response.Error!.Message, Is.Not.Empty);
@@ -119,7 +119,7 @@ public class TransportTests : ClientTestBase
 		var handler = new StubHandler(_ => throw new HttpRequestException("no network"));
 		var client = new LiqPayApiClient(new LiqPayApiSettings { PublicKey = PublicKey, PrivateKey = PrivateKey }, innerHandler: handler);
 
-		Assert.ThrowsAsync<HttpRequestException>(() => client.Payments.GetStatusAsync("order-1"));
+		Assert.ThrowsAsync<HttpRequestException>(() => client.Payments.GetStatusAsync(new LiqPayOrderRequest { OrderId = "order-1" }));
 	}
 
 	[Test]
@@ -129,7 +129,7 @@ public class TransportTests : ClientTestBase
 		var handler = new StubHandler();
 		var client = new LiqPayApiClient(new LiqPayApiSettings { PublicKey = PublicKey, PrivateKey = PrivateKey }, logger, handler);
 
-		await client.Subscriptions.CancelAsync("order-1");
+		await client.Subscriptions.CancelAsync(new LiqPayOrderRequest { OrderId = "order-1" });
 
 		Assert.That(logger.Count, Is.GreaterThan(0));
 	}

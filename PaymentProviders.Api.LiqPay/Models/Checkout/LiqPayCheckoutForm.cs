@@ -2,18 +2,18 @@ using System.Net;
 
 namespace PaymentProviders.Api.LiqPay.Models;
 
-/// <summary>A form that takes the customer's browser to LiqPay's payment page.</summary>
+/// <summary>A signed form that takes the customer's browser to LiqPay's payment page.</summary>
 public class LiqPayCheckoutForm
 {
-	internal LiqPayCheckoutForm(string action, string data, string signature)
+	internal LiqPayCheckoutForm(string url, string data, string signature)
 	{
-		Action = action;
+		Url = url;
 		Data = data;
 		Signature = signature;
 	}
 
 	/// <summary>Address the form is posted to.</summary>
-	public string Action { get; }
+	public string Url { get; }
 
 	/// <summary>Value of the <c>data</c> field.</summary>
 	public string Data { get; }
@@ -23,7 +23,7 @@ public class LiqPayCheckoutForm
 
 	/// <summary>The form as HTML with a submit button.</summary>
 	public string ToHtml(string buttonText = "Pay") =>
-		$"<form method=\"POST\" action=\"{Action}\" accept-charset=\"utf-8\">" +
+		$"<form method=\"POST\" action=\"{Url}\" accept-charset=\"utf-8\">" +
 		$"<input type=\"hidden\" name=\"data\" value=\"{Data}\"/>" +
 		$"<input type=\"hidden\" name=\"signature\" value=\"{Signature}\"/>" +
 		$"<button type=\"submit\">{WebUtility.HtmlEncode(buttonText)}</button></form>";

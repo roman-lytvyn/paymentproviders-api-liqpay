@@ -14,13 +14,13 @@ public class CheckoutTests : ClientTestBase
 	{
 		var (client, handler) = Create();
 
-		var form = client.Checkout.CreateForm(new LiqPayCheckoutRequest
+		var form = client.Checkout.BuildForm(new LiqPayCheckoutRequest
 		{
 			Action = LiqPayActions.Hold, OrderId = "order-1", Amount = 5m, Currency = "UAH", Description = "Mug"
 		});
 
 		Assert.That(handler.Requests, Is.Empty);
-		Assert.That(form.Action, Is.EqualTo("https://www.liqpay.ua/api/3/checkout"));
+		Assert.That(form.Url, Is.EqualTo("https://www.liqpay.ua/api/3/checkout"));
 		Assert.That(form.Signature, Is.EqualTo(LiqPaySignature.Sign(PrivateKey, form.Data)));
 		var sent = Decode(form.Data);
 		Assert.That((string?)sent["action"], Is.EqualTo("hold"));

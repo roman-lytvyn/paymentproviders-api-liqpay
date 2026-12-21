@@ -16,13 +16,13 @@ public class InvoicesTests : TestsBase
 			Email = "jane.doe@example.com"
 		}));
 
-		Ok(await Api.Invoices.CancelAsync(orderId));
+		Ok(await Api.Invoices.CancelAsync(new LiqPayOrderRequest { OrderId = orderId }));
 	}
 
 	[Test]
 	public async Task Units_AreListed()
 	{
 		Ok(await Api.Invoices.ListUnitsAsync());
-		Ok(await Api.Invoices.ListUnitsAsync("en", true));
+		Ok(await Api.Invoices.ListUnitsAsync(new LiqPayUnitsRequest { Language = "en", HideLanguageInNames = true }));
 	}
 }

@@ -28,7 +28,7 @@ public class PaymentsTests : TestsBase
 		var orderId = UniqueOrder();
 		Ok(await Api.Payments.PayAsync(CardPayment(orderId)));
 
-		var payment = Ok(await Api.Payments.GetStatusAsync(orderId));
+		var payment = Ok(await Api.Payments.GetStatusAsync(new LiqPayOrderRequest { OrderId = orderId }));
 
 		Assert.That(payment.OrderId, Is.EqualTo(orderId));
 		Assert.That(payment.Status, Is.EqualTo(LiqPayStatuses.Success));
@@ -52,7 +52,7 @@ public class PaymentsTests : TestsBase
 		var orderId = UniqueOrder("refund");
 		Ok(await Api.Payments.PayAsync(CardPayment(orderId)));
 
-		var refund = Ok(await Api.Payments.RefundAsync(orderId, 1m));
+		var refund = Ok(await Api.Payments.RefundAsync(new LiqPayRefundRequest { OrderId = orderId, Amount = 1m }));
 
 		Assert.That(refund.Status, Is.EqualTo(LiqPayStatuses.Reversed));
 	}
@@ -63,8 +63,8 @@ public class PaymentsTests : TestsBase
 		var orderId = UniqueOrder("info");
 		Ok(await Api.Payments.PayAsync(CardPayment(orderId)));
 
-		Ok(await Api.Payments.AddInfoAsync(orderId, "integration test"));
-		Ok(await Api.Payments.SendReceiptAsync(orderId, "jane.doe@example.com", language: "en"));
+		Ok(await Api.Payments.AddInfoAsync(new LiqPayPaymentInfoRequest { OrderId = orderId, Info = "integration test" }));
+		Ok(await Api.Payments.SendReceiptAsync(new LiqPayReceiptRequest { OrderId = orderId, Email = "jane.doe@example.com", Language = "en" }));
 	}
 
 	[Test]
@@ -93,13 +93,13 @@ public class PaymentsTests : TestsBase
 		Assert.That(waiting.Status, Is.EqualTo(LiqPayStatuses.PhoneVerify));
 		Assert.That(waiting.ConfirmToken, Is.Not.Empty);
 
-		var asked = Ok(await Api.Payments.ConfirmWithPhoneAsync(waiting.ConfirmToken!, Phone));
+		var asked = Ok(await Api.Payments.ConfirmAsync(new LiqPayConfirmRequest { ConfirmToken = waiting.ConfirmToken!, Phone = Phone }));
 		Assert.That(asked.Status, Is.EqualTo(LiqPayStatuses.OtpVerify));
 		Assert.That(asked.ConfirmToken, Is.Not.Empty);
 
-		RefusedWith(await Api.Payments.ConfirmWithOtpAsync(asked.ConfirmToken!, "0000"), "err_sms_otp");
+		RefusedWith(await Api.Payments.ConfirmAsync(new LiqPayConfirmRequest { ConfirmToken = asked.ConfirmToken!, Otp = "0000" }), "err_sms_otp");
 
-		var status = Ok(await Api.Payments.GetStatusAsync(orderId));
+		var status = Ok(await Api.Payments.GetStatusAsync(new LiqPayOrderRequest { OrderId = orderId }));
 		Assert.That(status.Status, Is.EqualTo(LiqPayStatuses.OtpVerify));
 	}
 
@@ -127,7 +127,7 @@ public class PaymentsTests : TestsBase
 	[Test]
 	public async Task Confirmation_OfAnUnknownToken_IsRefused()
 	{
-		RefusedWith(await Api.Payments.ConfirmAsync("unknown-token"), "err_cache");
+		RefusedWith(await Api.Payments.ConfirmAsync(new LiqPayConfirmRequest { ConfirmToken = "unknown-token" }), "err_cache");
 	}
 
 	[Test]
@@ -177,7 +177,7 @@ public class PaymentsTests : TestsBase
 		}));
 
 		Assert.That(payment.Status, Is.EqualTo(LiqPayStatuses.WaitQr));
-		Assert.That(payment.AdditionalParameters.ContainsKey("qr_code"), Is.True);
+		Assert.That(payment.QrCode, Is.Not.Empty);
 	}
 
 	[Test]
@@ -191,7 +191,7 @@ public class PaymentsTests : TestsBase
 			Description = "Integration test"
 		}));
 
-		Assert.That(prepared.AdditionalParameters["url_checkout"].ToString(), Does.StartWith("https://"));
+		Assert.That(prepared.UrlCheckout, Does.StartWith("https://"));
 	}
 
 	[Test]
@@ -239,7 +239,7 @@ public class PaymentsTests : TestsBase
 	[Test]
 	public async Task Status_OfAnUnknownOrder_IsNotFound()
 	{
-		RefusedWith(await Api.Payments.GetStatusAsync(UniqueOrder("none")), "payment_not_found");
+		RefusedWith(await Api.Payments.GetStatusAsync(new LiqPayOrderRequest { OrderId = UniqueOrder("none") }), "payment_not_found");
 	}
 
 	[Test]

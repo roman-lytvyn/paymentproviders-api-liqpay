@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using PaymentProviders.Api.LiqPay.Models;
 
 namespace PaymentProviders.Api.LiqPay.Transport;
 
@@ -25,12 +26,15 @@ internal sealed class LiqPayTransport
 	/// <summary>The <c>data</c> and <c>signature</c> of a request.</summary>
 	/// <param name="action">Operation of the API.</param>
 	/// <param name="request">Parameters of the operation.</param>
-	public (string Data, string Signature) Pack(string action, object? request)
+	public (string Data, string Signature) Pack(string action, LiqPayRequest request)
 	{
 		if (string.IsNullOrWhiteSpace(action))
 			throw new ArgumentException("An action is required.", nameof(action));
 
-		var body = request == null ? new JObject() : JObject.FromObject(request, LiqPayJson.Serializer);
+		if (request == null)
+			throw new ArgumentNullException(nameof(request));
+
+		var body = JObject.FromObject(request, LiqPayJson.Serializer);
 		body["version"] = ApiVersion;
 		body["public_key"] = Settings.PublicKey;
 		body["action"] = action;
@@ -40,11 +44,20 @@ internal sealed class LiqPayTransport
 	}
 
 	/// <summary>Runs an operation. The answer is refused when it reports an error or a failed payment.</summary>
-	public Task<LiqPayResponse<T>> SendAsync<T>(string action, object? request, CancellationToken cancellationToken,
+	public Task<LiqPayResponse<T>> SendAsync<T>(string action, LiqPayRequest request, CancellationToken cancellationToken,
 		string url = RequestUrl) where T : class =>
 		SendAsync<T>(action, request, IsRefused, url, cancellationToken);
 
-	public async Task<LiqPayResponse<T>> SendAsync<T>(string action, object? request, Func<JObject, bool> refused, string url,
+	public Task<LiqPayResponse<T>> SendAsync<T>(string action, LiqPayRequest request, Func<JObject, bool> refused, string url,
+		CancellationToken cancellationToken) where T : class
+	{
+		if (request == null)
+			throw new ArgumentNullException(nameof(request));
+
+		return SendCoreAsync<T>(action, request, refused, url, cancellationToken);
+	}
+
+	private async Task<LiqPayResponse<T>> SendCoreAsync<T>(string action, LiqPayRequest request, Func<JObject, bool> refused, string url,
 		CancellationToken cancellationToken) where T : class
 	{
 		var (data, signature) = Pack(action, request);

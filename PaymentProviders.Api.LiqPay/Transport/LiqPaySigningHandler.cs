@@ -21,7 +21,7 @@ internal sealed class LiqPaySigningHandler : DelegatingHandler
 		var action = request.Headers.TryGetValues(LiqPayHeaders.Action, out var values) ? values.Single() : throw new InvalidOperationException("The operation is not named.");
 		request.Headers.Remove(LiqPayHeaders.Action);
 
-		var body = await request.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+		var body = await request.Content.ReadAsStringAsync().ConfigureAwait(false);
 		request.Content.Dispose();
 		if (JToken.Parse(body) is not JObject parameters)
 			throw new ArgumentNullException("request", "A request is required.");

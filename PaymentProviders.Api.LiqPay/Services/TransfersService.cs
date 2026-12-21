@@ -12,9 +12,9 @@ public class TransfersService
 
 	/// <summary>Pays money out to a card or an account (<c>p2pcredit</c>).</summary>
 	public Task<LiqPayResponse<LiqPayPayment>> PayOutAsync(LiqPayPayoutRequest request, CancellationToken cancellationToken = default) =>
-		_transport.SendAsync<LiqPayPayment>(LiqPayOperations.PayOut, request, cancellationToken);
+		_transport.SendAsync(_transport.TransfersApi.PayOut(_transport.Pack(LiqPayOperations.PayOut, request), cancellationToken));
 
 	/// <summary>Transfers money from a card (<c>p2pdebit</c>).</summary>
 	public Task<LiqPayResponse<LiqPayPayment>> DebitCardAsync(LiqPayCardDebitRequest request, CancellationToken cancellationToken = default) =>
-		_transport.SendAsync<LiqPayPayment>(LiqPayOperations.DebitCard, request, cancellationToken);
+		_transport.SendAsync(_transport.TransfersApi.DebitCard(_transport.Pack(LiqPayOperations.DebitCard, request), cancellationToken));
 }

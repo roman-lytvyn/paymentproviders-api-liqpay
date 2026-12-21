@@ -1,32 +1,53 @@
-using System.Globalization;
+using System.Net;
 using System.Text;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using PaymentProviders.Api.LiqPay.Models;
+using PaymentProviders.Api.LiqPay.Services.Api;
+using Refit;
 
 namespace PaymentProviders.Api.LiqPay.Transport;
 
 internal sealed class LiqPayTransport
 {
 	public const int ApiVersion = 7;
-	public const string RequestUrl = "https://www.liqpay.ua/api/request";
-	public const string RegistrationUrl = "https://www.liqpay.ua/api/registration/request";
+	public const string BaseUrl = "https://www.liqpay.ua";
 	public const string CheckoutUrl = "https://www.liqpay.ua/api/3/checkout";
 
-	private readonly HttpClient _client;
+	private readonly LiqPayApiSettings _settings;
 
 	public LiqPayTransport(LiqPayApiSettings settings, HttpClient client)
 	{
-		Settings = settings;
-		_client = client;
+		_settings = settings;
+
+		var refit = new RefitSettings { ContentSerializer = new NewtonsoftJsonContentSerializer(LiqPayJson.Settings) };
+		PaymentsApi = RestService.For<ILiqPayPaymentsApi>(client, refit);
+		SubscriptionsApi = RestService.For<ILiqPaySubscriptionsApi>(client, refit);
+		InvoicesApi = RestService.For<ILiqPayInvoicesApi>(client, refit);
+		TokensApi = RestService.For<ILiqPayTokensApi>(client, refit);
+		TransfersApi = RestService.For<ILiqPayTransfersApi>(client, refit);
+		ReportsApi = RestService.For<ILiqPayReportsApi>(client, refit);
+		PartnersApi = RestService.For<ILiqPayPartnersApi>(client, refit);
 	}
 
-	public LiqPayApiSettings Settings { get; }
+	public ILiqPayPaymentsApi PaymentsApi { get; }
 
-	/// <summary>The <c>data</c> and <c>signature</c> of a request.</summary>
+	public ILiqPaySubscriptionsApi SubscriptionsApi { get; }
+
+	public ILiqPayInvoicesApi InvoicesApi { get; }
+
+	public ILiqPayTokensApi TokensApi { get; }
+
+	public ILiqPayTransfersApi TransfersApi { get; }
+
+	public ILiqPayReportsApi ReportsApi { get; }
+
+	public ILiqPayPartnersApi PartnersApi { get; }
+
+	/// <summary>The signed body of a request.</summary>
 	/// <param name="action">Operation of the API.</param>
 	/// <param name="request">Parameters of the operation.</param>
-	public (string Data, string Signature) Pack(string action, LiqPayRequest request)
+	public LiqPayForm Pack(string action, LiqPayRequest request)
 	{
 		if (string.IsNullOrWhiteSpace(action))
 			throw new ArgumentException("An action is required.", nameof(action));
@@ -36,73 +57,60 @@ internal sealed class LiqPayTransport
 
 		var body = JObject.FromObject(request, LiqPayJson.Serializer);
 		body["version"] = ApiVersion;
-		body["public_key"] = Settings.PublicKey;
+		body["public_key"] = _settings.PublicKey;
 		body["action"] = action;
 
 		var data = Convert.ToBase64String(Encoding.UTF8.GetBytes(body.ToString(Formatting.None)));
-		return (data, LiqPaySignature.Sign(Settings.PrivateKey, data));
+		return new LiqPayForm(data, LiqPaySignature.Sign(_settings.PrivateKey, data));
 	}
 
-	/// <summary>Runs an operation. The answer is refused when it reports an error or a failed payment.</summary>
-	public Task<LiqPayResponse<T>> SendAsync<T>(string action, LiqPayRequest request, CancellationToken cancellationToken,
-		string url = RequestUrl) where T : class =>
-		SendAsync<T>(action, request, IsRefused, url, cancellationToken);
+	/// <summary>Reads an answer. It is refused when it reports an error or a failed payment.</summary>
+	public Task<LiqPayResponse<T>> SendAsync<T>(Task<ApiResponse<T>> call) where T : LiqPayResult =>
+		SendAsync(call, IsRefused);
 
-	public Task<LiqPayResponse<T>> SendAsync<T>(string action, LiqPayRequest request, Func<JObject, bool> refused, string url,
-		CancellationToken cancellationToken) where T : class
+	/// <summary>Reads an answer; <paramref name="refused"/> tells whether the operation was not done.</summary>
+	public async Task<LiqPayResponse<T>> SendAsync<T>(Task<ApiResponse<T>> call, Func<T, bool> refused) where T : LiqPayResult
 	{
-		if (request == null)
-			throw new ArgumentNullException(nameof(request));
-
-		return SendCoreAsync<T>(action, request, refused, url, cancellationToken);
-	}
-
-	private async Task<LiqPayResponse<T>> SendCoreAsync<T>(string action, LiqPayRequest request, Func<JObject, bool> refused, string url,
-		CancellationToken cancellationToken) where T : class
-	{
-		var (data, signature) = Pack(action, request);
-		using var content = new FormUrlEncodedContent(new[]
-		{
-			new KeyValuePair<string, string>("data", data),
-			new KeyValuePair<string, string>("signature", signature)
-		});
-		using var response = await _client.PostAsync(url, content, cancellationToken).ConfigureAwait(false);
-		var text = response.Content == null ? "" : await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+		using var response = await call.ConfigureAwait(false);
 
 		var result = new LiqPayResponse<T> { StatusCode = response.StatusCode };
-		var answer = LiqPayJson.ReadObject(text);
-		if (answer == null)
+		if (!response.IsSuccessStatusCode)
+			result.Error = ReadError(response.Error?.Content, response.StatusCode);
+		else if (response.Error != null)
+			result.Error = new LiqPayError { Message = response.Error.InnerException?.Message ?? response.Error.Message };
+		else if (response.Content == null)
+			result.Error = new LiqPayError { Message = response.StatusCode.ToString() };
+		else
 		{
-			result.Error = new LiqPayError { Message = string.IsNullOrWhiteSpace(text) ? response.StatusCode.ToString() : text };
-			return result;
-		}
-
-		if (!response.IsSuccessStatusCode || refused(answer))
-			result.Error = new LiqPayError
-			{
-				Code = Text(answer, "err_code") ?? Text(answer, "code"),
-				Message = Text(answer, "err_description") ?? Text(answer, "status") ?? response.StatusCode.ToString()
-			};
-
-		try
-		{
-			result.Value = answer.ToObject<T>(LiqPayJson.Serializer);
-		}
-		catch (JsonException ex)
-		{
-			result.Error ??= new LiqPayError { Message = ex.Message };
+			result.Value = response.Content;
+			if (refused(response.Content))
+				result.Error = new LiqPayError
+				{
+					Code = response.Content.ErrCode,
+					Message = response.Content.ErrDescription ?? response.Content.Status ?? response.StatusCode.ToString()
+				};
 		}
 
 		return result;
 	}
 
 	/// <summary>The operation was not done: the request is wrong or the payment failed.</summary>
-	public static bool IsRefused(JObject answer) =>
-		Text(answer, "result") == "error" || Text(answer, "status") is "error" or "failure";
+	public static bool IsRefused(LiqPayResult answer) =>
+		answer.Result == "error" || answer.Status is "error" or "failure";
 
-	private static string? Text(JObject answer, string name)
+	private static LiqPayError ReadError(string? body, HttpStatusCode status)
 	{
-		var value = answer[name] is JValue token ? Convert.ToString(token.Value, CultureInfo.InvariantCulture) : null;
-		return string.IsNullOrEmpty(value) ? null : value;
+		var answer = LiqPayJson.ReadObject(body);
+		if (answer == null)
+			return new LiqPayError { Message = string.IsNullOrWhiteSpace(body) ? status.ToString() : body };
+
+		return new LiqPayError
+		{
+			Code = Text(answer, "err_code") ?? Text(answer, "code"),
+			Message = Text(answer, "err_description") ?? Text(answer, "status") ?? status.ToString()
+		};
 	}
+
+	private static string? Text(JObject answer, string name) =>
+		answer[name] is JValue { Value: not null } token ? Convert.ToString(token.Value, System.Globalization.CultureInfo.InvariantCulture) : null;
 }

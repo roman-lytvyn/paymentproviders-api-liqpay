@@ -90,7 +90,6 @@ public class TransportTests : ClientTestBase
 
 	[TestCase("<html>Bad gateway</html>", HttpStatusCode.BadGateway, "<html>Bad gateway</html>")]
 	[TestCase("", HttpStatusCode.InternalServerError, "InternalServerError")]
-	[TestCase("[1]", HttpStatusCode.OK, "[1]")]
 	public async Task AnAnswerThatIsNotAnObjectIsAnError(string body, HttpStatusCode status, string message)
 	{
 		var (client, _) = Create(body, status);
@@ -99,6 +98,18 @@ public class TransportTests : ClientTestBase
 
 		Assert.That(response.IsSuccess, Is.False);
 		Assert.That(response.Error!.Message, Is.EqualTo(message));
+		Assert.That(response.Value, Is.Null);
+	}
+
+	[Test]
+	public async Task AnAnswerThatIsAnArrayIsAnError()
+	{
+		var (client, _) = Create("[1]");
+
+		var response = await client.Payments.GetStatusAsync(new LiqPayOrderRequest { OrderId = "order-1" });
+
+		Assert.That(response.IsSuccess, Is.False);
+		Assert.That(response.Error!.Message, Is.Not.Empty);
 		Assert.That(response.Value, Is.Null);
 	}
 

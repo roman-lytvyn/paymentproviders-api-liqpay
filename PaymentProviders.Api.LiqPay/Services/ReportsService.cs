@@ -13,21 +13,21 @@ public class ReportsService
 
 	/// <summary>The payments of a period (<c>reports</c>).</summary>
 	public Task<LiqPayResponse<LiqPayTransactionList>> GetPaymentsAsync(LiqPayArchiveRequest request, CancellationToken cancellationToken = default) =>
-		_transport.SendAsync<LiqPayTransactionList>(LiqPayOperations.Reports, request, cancellationToken);
+		_transport.SendAsync(_transport.ReportsApi.GetPayments(_transport.Pack(LiqPayOperations.Reports, request), cancellationToken));
 
 	/// <summary>The compensations of a day, or the transactions of one compensation (<c>reports_compensation</c>).</summary>
 	public Task<LiqPayResponse<LiqPayTransactionList>> GetCompensationsAsync(LiqPayCompensationRequest request, CancellationToken cancellationToken = default) =>
-		_transport.SendAsync<LiqPayTransactionList>(LiqPayOperations.ReportsCompensation, request, cancellationToken);
+		_transport.SendAsync(_transport.ReportsApi.GetCompensations(_transport.Pack(LiqPayOperations.ReportsCompensation, request), cancellationToken));
 
 	/// <summary>The transactions of a day with their compensation amounts (<c>register</c>).</summary>
 	public Task<LiqPayResponse<LiqPayTransactionList>> GetRegisterAsync(LiqPayRegisterRequest request, CancellationToken cancellationToken = default) =>
-		_transport.SendAsync<LiqPayTransactionList>(LiqPayOperations.Register, request, cancellationToken);
+		_transport.SendAsync(_transport.ReportsApi.GetRegister(_transport.Pack(LiqPayOperations.Register, request), cancellationToken));
 
 	/// <summary>Asks for a register file and answers with its token (<c>reports_compensation_file</c>).</summary>
 	public Task<LiqPayResponse<LiqPayRegisterFile>> RequestRegisterFileAsync(LiqPayRegisterFileRequest request, CancellationToken cancellationToken = default) =>
-		_transport.SendAsync<LiqPayRegisterFile>(LiqPayOperations.RegisterFile, request, cancellationToken);
+		_transport.SendAsync(_transport.ReportsApi.RequestRegisterFile(_transport.Pack(LiqPayOperations.RegisterFile, request), cancellationToken));
 
 	/// <summary>The state of a register file (<c>reports_compensation_file_status</c>).</summary>
 	public Task<LiqPayResponse<LiqPayRegisterFile>> GetRegisterFileStatusAsync(LiqPayRegisterFileStatusRequest request, CancellationToken cancellationToken = default) =>
-		_transport.SendAsync<LiqPayRegisterFile>(LiqPayOperations.RegisterFileStatus, request, cancellationToken);
+		_transport.SendAsync(_transport.ReportsApi.GetRegisterFileStatus(_transport.Pack(LiqPayOperations.RegisterFileStatus, request), cancellationToken));
 }

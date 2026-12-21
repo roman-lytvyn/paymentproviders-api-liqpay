@@ -44,10 +44,10 @@ internal sealed class LiqPayTransport
 
 	public ILiqPayPartnersApi PartnersApi { get; }
 
-	/// <summary>The signed body of a request.</summary>
+	/// <summary>The form fields of a request: the <c>data</c> and its <c>signature</c>.</summary>
 	/// <param name="action">Operation of the API.</param>
 	/// <param name="request">Parameters of the operation.</param>
-	public LiqPayForm Pack(string action, LiqPayRequest request)
+	public Dictionary<string, string> Pack(string action, LiqPayRequest request)
 	{
 		if (string.IsNullOrWhiteSpace(action))
 			throw new ArgumentException("An action is required.", nameof(action));
@@ -61,7 +61,7 @@ internal sealed class LiqPayTransport
 		body["action"] = action;
 
 		var data = Convert.ToBase64String(Encoding.UTF8.GetBytes(body.ToString(Formatting.None)));
-		return new LiqPayForm(data, LiqPaySignature.Sign(_settings.PrivateKey, data));
+		return new Dictionary<string, string> { ["data"] = data, ["signature"] = LiqPaySignature.Sign(_settings.PrivateKey, data) };
 	}
 
 	/// <summary>Reads an answer. It is refused when it reports an error or a failed payment.</summary>

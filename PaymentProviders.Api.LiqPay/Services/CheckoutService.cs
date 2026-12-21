@@ -21,6 +21,6 @@ public class CheckoutService
 			throw new ArgumentNullException(nameof(request));
 
 		var form = _transport.Pack(request.Action, request);
-		return new LiqPayCheckoutForm(LiqPayTransport.CheckoutUrl, form.Data, form.Signature);
+		return new LiqPayCheckoutForm(LiqPayTransport.CheckoutUrl, form["data"], form["signature"]);
 	}
 }
